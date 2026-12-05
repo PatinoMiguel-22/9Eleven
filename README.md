@@ -165,12 +165,17 @@ erDiagram
         datetime expira_en
         datetime usado_en
     }
+
+    CATEGORIAS {
+        int ID_Categoria PK
+        varchar nombreCategoria UK
+    }
 ```
 
 | Tabla | Descripción | Campos principales |
 |-------|-------------|--------------------|
 | `administrador` | Credenciales de acceso | `ID_Administrador` (PK), `email` (UNIQUE), `contrasena` |
-| `categorias` | Tipos de producto | `ID_Categoria` (PK), `nombreCategoria` |
+| `categorias` | Tipos de producto | `ID_Categoria` (PK), `nombreCategoria` (`varchar(100)`, UNIQUE) |
 | `productos` | Catálogo con precios y stock | `ID_Producto` (PK), `codigoProducto` (UNIQUE), `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `ID_Categoria` (FK) |
 | `proveedores` | Empresas que surten mercancía | `ID_Proveedor` (PK), `nombreEmpresa`, `telefono`, `contacto`, `ID_Categoria` (FK) |
 | `ventas` | Encabezado de cada venta | `ID_Venta` (PK), `fechaVenta` (DATE), `totalVenta`, `ID_Administrador` (FK) |
