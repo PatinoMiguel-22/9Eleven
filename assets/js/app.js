@@ -1,6 +1,7 @@
 (() => {
     const dialog = document.querySelector('[data-confirm-dialog]');
     let pendingForm = null;
+    let pendingSubmitter = null;
 
     document.addEventListener('submit', (event) => {
         const form = event.target;
@@ -8,6 +9,7 @@
 
         event.preventDefault();
         pendingForm = form;
+        pendingSubmitter = event.submitter instanceof HTMLElement ? event.submitter : null;
         const message = dialog.querySelector('[data-confirm-message]');
         const accept = dialog.querySelector('[data-confirm-accept]');
         if (message) message.textContent = form.dataset.confirmar;
@@ -18,13 +20,17 @@
     dialog?.addEventListener('close', () => {
         if (dialog.returnValue === 'confirm' && pendingForm) {
             const form = pendingForm;
+            const submitter = pendingSubmitter;
             pendingForm = null;
+            pendingSubmitter = null;
             form.dataset.confirmed = 'true';
-            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            if (typeof form.requestSubmit === 'function' && submitter) form.requestSubmit(submitter);
+            else if (typeof form.requestSubmit === 'function') form.requestSubmit();
             else form.submit();
             delete form.dataset.confirmed;
         } else {
             pendingForm = null;
+            pendingSubmitter = null;
         }
     });
 
