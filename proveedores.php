@@ -178,21 +178,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $proveedores = $stmt->fetchAll();
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Proveedores</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Proveedores'; require 'includes/layout_inicio.php'; ?>
         <h1>Proveedores</h1>
 
         <?php if ($error): ?><div class="mensaje-error"><?= h($error) ?></div><?php endif; ?>
@@ -334,7 +320,7 @@ $proveedores = $stmt->fetchAll();
                                 <td><?= h($p['nombreCategoria'] ?? '—') ?></td>
                                 <td>
                                     <a href="proveedores.php?vista=editar&id=<?= (int)$p['ID_Proveedor'] ?>" style="color: #007bff; text-decoration: none; font-weight: bold;">Editar</a>
-                                    <form method="POST" action="proveedores.php" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este proveedor?');">
+                                    <form method="POST" action="proveedores.php" style="display:inline;" data-confirmar="¿Seguro que deseas eliminar este proveedor?">
                                         <?= csrfCampo() ?>
                                         <input type="hidden" name="id_eliminar" value="<?= (int)$p['ID_Proveedor'] ?>">
                                         <button type="submit" name="accion_eliminar" class="btn btn-rojo">Eliminar</button>
@@ -347,9 +333,4 @@ $proveedores = $stmt->fetchAll();
             </table>
 
         </div>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

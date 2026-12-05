@@ -41,21 +41,7 @@ $alertasLista = $pdo->query(
      LIMIT 6"
 )->fetchAll();
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Dashboard</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Dashboard'; require 'includes/layout_inicio.php'; ?>
         <h1>Dashboard</h1>
 
         <div class="tarjetas">
@@ -114,9 +100,4 @@ $alertasLista = $pdo->query(
                 <?php endif; ?>
             </div>
         </div>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

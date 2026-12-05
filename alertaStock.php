@@ -32,22 +32,7 @@ $sql = "SELECT
 $productos = $pdo->query($sql)->fetchAll();
 ?>
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Alerta de Stock</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Alertas de stock'; require 'includes/layout_inicio.php'; ?>
 
         <h1>Alerta de Stock</h1>
 
@@ -105,11 +90,4 @@ $productos = $pdo->query($sql)->fetchAll();
 
         </div>
 
-    </main>
-
-</div>
-
-<?php require 'includes/footer.php'; ?>
-
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

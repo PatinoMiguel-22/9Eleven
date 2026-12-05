@@ -136,6 +136,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_login'])) {
 
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<footer class="footer">¿Algún problema, alguna cuestión? Contáctanos en alguna de nuestras redes sociales</footer>
 </body>
 </html>
