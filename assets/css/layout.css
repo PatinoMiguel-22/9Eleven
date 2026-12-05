@@ -205,3 +205,66 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Aplicación compartida 9ELEVEN */
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; background: #f4f5f7; }
+.app-topbar { position: sticky; top: 0; z-index: 20; min-height: 68px; padding: 0 28px; background: #fff; color: #202124; border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(18, 24, 32, .04); }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: #202124; font-size: 1.08rem; font-weight: 800; letter-spacing: .12em; }
+.brand:hover { color: #202124; }
+.brand-mark { display: inline-grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--color-primary-600); color: #fff; font-size: 1.2rem; font-weight: 800; letter-spacing: 0; }
+.topbar-title { margin-left: auto; margin-right: 24px; color: #6b7280; font-size: .92rem; }
+.user-menu { position: relative; }
+.user-menu summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #e5e7eb; border-radius: 8px; color: #30343b; font-size: .9rem; cursor: pointer; list-style: none; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-chevron { color: #777; }
+.user-menu-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 205px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 9px; background: #fff; box-shadow: 0 10px 30px rgba(18, 24, 32, .14); }
+.user-menu-panel a, .user-menu-panel button { display: block; width: 100%; padding: 10px 11px; border: 0; border-radius: 6px; background: none; color: #30343b; text-align: left; font-size: .9rem; }
+.user-menu-panel a:hover, .user-menu-panel button:hover { background: #f4f5f7; color: var(--color-primary-700); }
+.user-menu-panel form { margin: 0; }
+.app-layout { flex: 1; align-items: stretch; gap: 0; max-width: none; padding: 0; }
+.app-sidebar { width: 252px; padding: 22px 14px; border: 0; border-right: 1px solid #e8e9ec; border-radius: 0; background: #fff; box-shadow: none; }
+.sidebar-brand { display: flex; align-items: center; gap: 9px; padding: 0 12px 20px; color: #25272b; font-weight: 800; letter-spacing: .12em; }
+.sidebar-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+.app-sidebar .titulo-rol { padding: 13px 12px 17px; margin: 0 0 12px; color: #8a8e96; font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-align: left; text-transform: uppercase; border-top: 1px solid #f0f1f2; border-bottom: 0; }
+.app-sidebar nav { gap: 17px; }
+.nav-group-title { padding: 0 12px 6px; color: #a0a3aa; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.app-sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 7px; color: #565a62; font-size: .88rem; }
+.app-sidebar nav a:hover { background: #f7f7f8; color: #292b30; }
+.app-sidebar nav a.activo { background: var(--color-primary-100); color: var(--color-primary-700); font-weight: 700; }
+.nav-icon { display: inline-grid; width: 20px; place-items: center; color: #858993; font-size: 1rem; font-weight: 700; }
+.app-sidebar nav a.activo .nav-icon { color: var(--color-primary-700); }
+.stock-badge { min-width: 20px; margin-left: auto; padding: 1px 6px; border-radius: 99px; background: var(--color-primary-600); color: #fff; font-size: .7rem; text-align: center; }
+.app-content { margin: 24px; padding: 30px; border: 1px solid #e9eaed; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(18, 24, 32, .035); }
+.app-content h1 { color: #25272b; }
+.app-footer { padding: 15px 24px; background: #fff; color: #898d95; font-size: .78rem; text-align: center; border-top: 1px solid #e9eaed; }
+.app-footer span { padding: 0 5px; color: var(--color-primary-600); }
+.menu-toggle { display: none; width: 38px; height: 38px; padding: 8px; border: 1px solid #e7e8eb; border-radius: 8px; background: #fff; }
+.menu-toggle span { display: block; height: 2px; margin: 4px 0; border-radius: 2px; background: #32353a; }
+.app-backdrop { display: none; }
+.toast-region { position: fixed; top: 82px; right: 20px; z-index: 100; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+.toast { padding: 13px 16px; border: 1px solid #b8e3c4; border-left: 4px solid #238443; border-radius: 8px; background: #f0fbf3; color: #205f32; box-shadow: 0 8px 24px rgba(18, 24, 32, .12); transition: opacity .25s ease, transform .25s ease; }
+.toast-error { border-color: #f1b9bc; border-left-color: #d9272e; background: #fff3f3; color: #92212a; }
+.toast-leaving { opacity: 0; transform: translateY(-6px); }
+.confirm-dialog { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 13px; color: #282b30; box-shadow: 0 20px 70px rgba(0, 0, 0, .25); }
+.confirm-dialog::backdrop { background: rgba(18, 22, 30, .48); }
+.confirm-dialog-content { padding: 28px; }
+.confirm-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #fff0f0; color: #d9272e; font-weight: 800; }
+.confirm-dialog h2 { margin: 16px 0 8px; color: #282b30; font-size: 1.15rem; }
+.confirm-dialog p { margin-bottom: 22px; color: #666b74; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.confirm-actions .btn { padding: 9px 15px; border-radius: 7px; }
+.btn-secundario { border: 1px solid #d8dbe0; background: #fff; color: #454952; }
+
+@media (max-width: 760px) {
+    .app-topbar { min-height: 60px; gap: 12px; padding: 0 15px; }
+    .menu-toggle { display: block; flex: 0 0 auto; }
+    .topbar-title { display: none; }
+    .brand { margin-right: auto; font-size: .98rem; }
+    .user-menu summary { max-width: 150px; overflow: hidden; white-space: nowrap; font-size: .78rem; }
+    .app-layout { position: relative; }
+    .app-sidebar { position: fixed; top: 60px; bottom: 0; left: 0; z-index: 40; width: min(285px, 84vw); overflow-y: auto; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 8px 0 28px rgba(0, 0, 0, .12); }
+    .menu-open .app-sidebar { transform: translateX(0); }
+    .app-backdrop { position: fixed; inset: 60px 0 0; z-index: 35; background: rgba(18, 22, 30, .42); }
+    .menu-open .app-backdrop { display: block; }
+    .app-content { width: auto; margin: 14px; padding: 20px 16px; }
+}

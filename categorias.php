@@ -170,21 +170,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $categorias = $stmt->fetchAll();
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Categorías</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Categorías'; require 'includes/layout_inicio.php'; ?>
         <h1>Categorias</h1>
 
         <?php if ($error): ?><div class="mensaje-error"><?= h($error) ?></div><?php endif; ?>
@@ -252,7 +238,7 @@ $categorias = $stmt->fetchAll();
             <?php elseif ($vista === 'eliminar'): ?>
                 <div class="form-box" style="margin:15px auto;">
                     <h2>Eliminar categoría</h2>
-                    <form method="POST" action="categorias.php" onsubmit="return confirm('¿Seguro que deseas eliminar esta categoría?');">
+                    <form method="POST" action="categorias.php" data-confirmar="¿Seguro que deseas eliminar esta categoría?">
                         <div class="form-grupo">
                             <label for="nombre_eliminar">Nombre categoría</label>
                             <input type="text" id="nombre_eliminar" name="nombre_eliminar" required>
@@ -284,7 +270,7 @@ $categorias = $stmt->fetchAll();
                                 <td><?= (int)$c['totalProductos'] ?></td>
                                 <td>
                                     <a href="categorias.php?vista=editar&id=<?= $c['ID_Categoria'] ?>" class="btn" style="padding: 4px 8px; font-size: 13px;">Editar</a>
-                                    <form method="POST" action="categorias.php" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta categoría?');">
+                                    <form method="POST" action="categorias.php" style="display:inline;" data-confirmar="¿Seguro que deseas eliminar esta categoría?">
                                         <?= csrfCampo() ?>
                                         <input type="hidden" name="id_eliminar" value="<?= (int)$c['ID_Categoria'] ?>">
                                         <button type="submit" name="accion_eliminar" class="btn btn-rojo">Eliminar</button>
@@ -296,9 +282,4 @@ $categorias = $stmt->fetchAll();
                 </tbody>
             </table>
         </div>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

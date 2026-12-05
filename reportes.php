@@ -151,21 +151,7 @@ if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
 }
 
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Reportes</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Reportes'; require 'includes/layout_inicio.php'; ?>
         <h1>Reportes</h1>
 
         <div class="tarjetas">
@@ -362,9 +348,4 @@ if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
             </table>
         </div>
         <?php endif; ?>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

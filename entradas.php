@@ -162,21 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Entradas de mercancía</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Entradas'; require 'includes/layout_inicio.php'; ?>
         <h1>Entradas de mercancía</h1>
         <p>        <?php if ($error): ?>
             <div class="mensaje-error"><?= h($error) ?></div>
@@ -270,63 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                     background-color: var(--azul-hielo); color: #1a1a1a; font-size: 0.85rem;
                 }
             </style>
-            <script>
-            (function () {
-                var cuerpo = document.getElementById('lineas');
-                var plantilla = document.getElementById('plantilla-fila');
-                var totalEl = document.getElementById('total-entrada');
 
-                function pesos(n) { return '$' + Math.round(n).toLocaleString('es-CO'); }
-
-                function recalcular() {
-                    var total = 0;
-                    cuerpo.querySelectorAll('tr').forEach(function (tr) {
-                        var c = parseFloat(tr.querySelector('.in-cant').value) || 0;
-                        var p = parseFloat(tr.querySelector('.in-precio').value) || 0;
-                        tr.querySelector('.sub').textContent = pesos(c * p);
-                        total += c * p;
-                    });
-                    totalEl.textContent = pesos(total);
-                }
-
-                document.getElementById('agregar-fila').addEventListener('click', function () {
-                    cuerpo.appendChild(plantilla.content.querySelector('tr').cloneNode(true));
-                    recalcular();
-                });
-
-                cuerpo.addEventListener('input', recalcular);
-
-                cuerpo.addEventListener('change', function (e) {
-                    if (e.target.classList.contains('in-prod')) {
-                        var tr = e.target.closest('tr');
-                        var opcion = e.target.options[e.target.selectedIndex];
-                        var precio = tr.querySelector('.in-precio');
-                        // Sugiere el precio de compra del producto si todavía no se escribió uno
-                        if (opcion && opcion.dataset.precio && precio.value === '') {
-                            precio.value = opcion.dataset.precio;
-                        }
-                        recalcular();
-                    }
-                });
-
-                cuerpo.addEventListener('click', function (e) {
-                    if (e.target.classList.contains('quitar')) {
-                        var filas = cuerpo.querySelectorAll('tr');
-                        var tr = e.target.closest('tr');
-                        if (filas.length > 1) {
-                            tr.remove();
-                        } else {
-                            tr.querySelector('.in-prod').value = '';
-                            tr.querySelector('.in-cant').value = '';
-                            tr.querySelector('.in-precio').value = '';
-                        }
-                        recalcular();
-                    }
-                });
-
-                recalcular();
-            })();
-            </script>
                     <?php else: ?>
                         <?php foreach ($entradas as $e): ?>
                             <tr>
@@ -343,9 +273,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
         </div>.</p>
 
         <?php endif; ?>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>

@@ -242,21 +242,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $productos = $stmt->fetchAll();
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>9Eleven - Productos</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php require 'includes/header.php'; ?>
-
-<div class="contenedor-principal">
-    <?php require 'includes/sidebar.php'; ?>
-
-    <main class="contenido">
+<?php $tituloPagina = 'Productos'; require 'includes/layout_inicio.php'; ?>
         <h1>Productos</h1>
 
         <?php if ($error): ?><div class="mensaje-error"><?= h($error) ?></div><?php endif; ?>
@@ -437,13 +423,13 @@ $productos = $stmt->fetchAll();
                             <td>
                                 <a style="text-decoration:none;" href="productos.php?vista=editar&codigo=<?= urlencode($p['codigoProducto']) ?>" title="Editar producto">Editar</a>
 
-                                <form method="POST" action="productos.php" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                <form method="POST" action="productos.php" style="display:inline;" data-confirmar="¿Seguro que deseas eliminar este producto?">
                                     <?= csrfCampo() ?>
                                     <input type="hidden" name="id_eliminar" value="<?= (int)$p['ID_Producto'] ?>">
                                     <button type="submit" name="accion_eliminar" class="btn btn-rojo">Eliminar</button>
                                 </form>
 
-                                <form method="POST" action="productos.php" style="display:inline;" onsubmit="return confirm('<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>');">
+                                <form method="POST" action="productos.php" style="display:inline;" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
                                     <?= csrfCampo() ?>
                                     <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
                                     <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
@@ -455,9 +441,4 @@ $productos = $stmt->fetchAll();
                 <?php endif; ?>
             </tbody>
         </table>
-    </main>
-</div>
-
-<?php require 'includes/footer.php'; ?>
-</body>
-</html>
+    <?php require 'includes/layout_fin.php'; ?>
