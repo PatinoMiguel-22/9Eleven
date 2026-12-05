@@ -1,0 +1,207 @@
+/* =========================================================
+   9ELEVEN - DESIGN SYSTEM
+   Archivo: layout.css
+   Propósito: estructura y distribución de la aplicación
+   ========================================================= */
+
+/* ENCABEZADO */
+.header {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-6);
+    background-color: var(--color-primary-900);
+    color: var(--color-white);
+    border-bottom: 3px solid var(--color-primary-700);
+}
+
+.header .logo a {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--color-white);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 1px;
+}
+
+.header .logo img {
+    width: auto;
+    height: 48px;
+    object-fit: contain;
+}
+
+.header .usuario {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+}
+
+.header .usuario form {
+    margin: 0;
+}
+
+.header .usuario button {
+    padding: var(--spacing-2);
+    border: none;
+    background: transparent;
+    color: var(--color-white);
+    font-weight: var(--font-weight-medium);
+}
+
+.header .usuario button:hover {
+    color: var(--color-primary-100);
+}
+
+/* AVATAR */
+.avatar {
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--color-white);
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary-100);
+}
+
+/* DISTRIBUCIÓN PRINCIPAL */
+.contenedor-principal {
+    display: flex;
+    flex: 1;
+    gap: var(--spacing-6);
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: var(--spacing-6);
+}
+
+/* MENÚ LATERAL */
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    padding: var(--spacing-5) var(--spacing-3);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.sidebar .titulo-rol {
+    padding-bottom: var(--spacing-4);
+    margin-bottom: var(--spacing-4);
+    color: var(--color-primary-900);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.sidebar nav a,
+.sidebar nav button {
+    display: block;
+    width: 100%;
+    padding: var(--spacing-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    text-align: left;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.sidebar nav a:hover,
+.sidebar nav button:hover {
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-900);
+}
+
+.sidebar nav a.activo {
+    background-color: var(--color-primary-800);
+    color: var(--color-white);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ÁREA DE CONTENIDO */
+.contenido {
+    flex: 1;
+    min-width: 0;
+    padding: var(--spacing-8);
+    overflow-x: auto;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* PIE DE PÁGINA */
+.footer {
+    width: 100%;
+    padding: var(--spacing-4) var(--spacing-6);
+    background-color: var(--color-primary-900);
+    color: var(--color-white);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+/* DISEÑO RESPONSIVE */
+@media (max-width: 900px) {
+    .contenedor-principal {
+        gap: var(--spacing-4);
+        padding: var(--spacing-4);
+    }
+
+    .sidebar {
+        width: 210px;
+    }
+
+    .contenido {
+        padding: var(--spacing-5);
+    }
+}
+
+@media (max-width: 700px) {
+    .header {
+        padding: var(--spacing-3) var(--spacing-4);
+    }
+
+    .contenedor-principal {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contenido {
+        width: 100%;
+        padding: var(--spacing-4);
+    }
+}
+
+@media (max-width: 420px) {
+    .header .logo img {
+        height: 38px;
+    }
+
+    .header .logo a {
+        font-size: var(--font-size-lg);
+    }
+
+    .sidebar nav {
+        grid-template-columns: 1fr;
+    }
+}
