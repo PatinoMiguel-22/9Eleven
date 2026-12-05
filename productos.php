@@ -248,17 +248,24 @@ $productos = $stmt->fetchAll();
         <?php if ($error): ?><div class="mensaje-error"><?= h($error) ?></div><?php endif; ?>
         <?php if ($exito): ?><div class="mensaje-ok"><?= h($exito) ?></div><?php endif; ?>
 
-        <h2 style="text-align:center; margin-bottom:14px; font-size:1.2rem;">Lista de Productos</h2>
+        <h2 class="products-title">Lista de Productos</h2>
 
-        <div class="barra-acciones">
+        <div class="products-list-toolbar">
+            <label class="products-search" for="product-search">
+                <span>Buscar producto</span>
+                <input type="search" id="product-search" placeholder="Código, nombre o categoría" autocomplete="off" data-product-search aria-controls="products-table">
+            </label>
+            <div class="barra-acciones products-main-actions">
             <a href="productos.php?vista=nuevo" class="btn">+ Nuevo Producto</a>
             <a href="productos.php?vista=consultar" class="btn">= Consultar Producto</a>
+            </div>
         </div>
+        <p class="products-search-count" data-product-search-count aria-live="polite"><?= count($productos) ?> productos</p>
 
         <?php if ($vista === 'nuevo'): ?>
-            <div class="form-box">
+            <div class="form-box product-form-box">
                 <h2>Información general</h2>
-                <form method="POST" action="productos.php">
+                <form method="POST" action="productos.php" class="product-form-grid">
                     <?= csrfCampo() ?>
                     <div class="form-grupo">
                         <label for="nombre">Nombre producto</label>
@@ -280,7 +287,7 @@ $productos = $stmt->fetchAll();
                         </select>
                     </div>
 
-                    <h2 style="margin-top:18px;">Información comercial</h2>
+                    <h2 class="product-form-section-title">Información comercial</h2>
                     <div class="form-grupo">
                         <label for="precio_compra">Precio de compra</label>
                         <input type="number" step="0.01" id="precio_compra" name="precio_compra" required>
@@ -310,9 +317,9 @@ $productos = $stmt->fetchAll();
             </div>
 
             <?php elseif ($vista === 'editar' && $productoEditar): ?>
-            <div class="form-box">
+            <div class="form-box product-form-box">
                 <h2>Editar producto</h2>
-                <form method="POST" action="productos.php">
+                <form method="POST" action="productos.php" class="product-form-grid">
                     <?= csrfCampo() ?>
                     <input type="hidden" name="codigo_original" value="<?= h($productoEditar['codigoProducto']) ?>">
                     
@@ -336,7 +343,7 @@ $productos = $stmt->fetchAll();
                         </select>
                     </div>
 
-                    <h2 style="margin-top:18px;">Información comercial</h2>
+                    <h2 class="product-form-section-title">Información comercial</h2>
                     <div class="form-grupo">
                         <label for="precio_compra">Precio de compra</label>
                         <input type="number" step="0.01" min="0" id="precio_compra" name="precio_compra" value="<?= (float)$productoEditar['precioCompra'] ?>" required>
@@ -366,9 +373,9 @@ $productos = $stmt->fetchAll();
             </div>
 
         <?php elseif ($vista === 'consultar'): ?>
-            <div class="form-box">
+            <div class="form-box product-form-box">
                 <h2>Consultar producto</h2>
-                <form method="POST" action="productos.php">
+                <form method="POST" action="productos.php" class="product-form-grid">
                     <?= csrfCampo() ?>
                     <div class="form-grupo">
                         <label for="nombre_consultar">Nombre producto</label>
@@ -387,7 +394,7 @@ $productos = $stmt->fetchAll();
 
         <?php endif; ?>
 
-                <table>
+                <table id="products-table" class="products-table">
             <thead>
                 <tr>
                     <th>Código</th>
@@ -396,49 +403,57 @@ $productos = $stmt->fetchAll();
                     <th>Precio</th>
                     <th>Stock</th>
                     <th>Estado</th>
-                    <th>Activo</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($productos)): ?>
-                    <tr><td colspan="8" class="sin-datos">No se encontraron productos.</td></tr>
+                    <tr><td colspan="7" class="sin-datos">No se encontraron productos.</td></tr>
                 <?php else: ?>
                     <?php foreach ($productos as $p):
                         $bajo = $p['stockActual'] <= $p['stockMinimo'];
                         $activo = (int)($p['activo'] ?? 1) === 1;
                     ?>
-                        <tr style="<?= $activo ? '' : 'opacity:.55;' ?>">
+                        <tr class="product-row<?= $activo ? '' : ' product-row-inactive' ?>" data-product-row data-product-code="<?= h($p['codigoProducto']) ?>" data-product-name="<?= h($p['nombreProducto']) ?>" data-product-category="<?= h($p['nombreCategoria'] ?? '') ?>">
                             <td><?= h($p['codigoProducto']) ?></td>
                             <td><?= h($p['nombreProducto']) ?></td>
                             <td><?= h($p['nombreCategoria'] ?? '—') ?></td>
                             <td><?= formatoPesos($p['precioVenta']) ?></td>
                             <td><?= (int)$p['stockActual'] ?></td>
                             <td>
-                                <span class="estado <?= $bajo ? 'estado-bajo' : 'estado-ok' ?>">
-                                    <?= $bajo ? 'Bajo' : 'OK' ?>
+                                <span class="estado <?= !$activo ? 'estado-inactivo' : ($bajo ? 'estado-bajo' : 'estado-ok') ?>">
+                                    <?= !$activo ? 'Inactivo' : ($bajo ? 'Bajo' : 'OK') ?>
                                 </span>
                             </td>
-                            <td><?= $activo ? 'Sí' : 'No' ?></td>
-                            <td>
-                                <a style="text-decoration:none;" href="productos.php?vista=editar&codigo=<?= urlencode($p['codigoProducto']) ?>" title="Editar producto">Editar</a>
-
-                                <form method="POST" action="productos.php" style="display:inline;" data-confirmar="¿Seguro que deseas eliminar este producto?">
-                                    <?= csrfCampo() ?>
-                                    <input type="hidden" name="id_eliminar" value="<?= (int)$p['ID_Producto'] ?>">
-                                    <button type="submit" name="accion_eliminar" class="btn btn-rojo">Eliminar</button>
-                                </form>
-
-                                <form method="POST" action="productos.php" style="display:inline;" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
-                                    <?= csrfCampo() ?>
-                                    <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
-                                    <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
-                                    <button type="submit" name="accion_estado" class="btn"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
-                                </form>
+                            <td class="product-actions-cell">
+                                <div class="product-row-actions">
+                                    <a class="icon-button" href="productos.php?vista=editar&codigo=<?= urlencode($p['codigoProducto']) ?>" aria-label="Editar <?= h($p['nombreProducto']) ?>" title="Editar producto">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                                    </a>
+                                    <details class="product-actions-menu">
+                                        <summary class="icon-button" aria-label="Más acciones para <?= h($p['nombreProducto']) ?>" title="Más acciones">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                                        </summary>
+                                        <div class="product-actions-panel">
+                                            <form method="POST" action="productos.php" class="product-action-form" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
+                                                <?= csrfCampo() ?>
+                                                <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
+                                                <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
+                                                <button type="submit" name="accion_estado" class="product-menu-item"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
+                                            </form>
+                                            <form method="POST" action="productos.php" class="product-action-form" data-confirmar="¿Seguro que deseas eliminar este producto?">
+                                                <?= csrfCampo() ?>
+                                                <input type="hidden" name="id_eliminar" value="<?= (int)$p['ID_Producto'] ?>">
+                                                <button type="submit" name="accion_eliminar" class="product-menu-item product-menu-item-danger">Eliminar</button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
+                <tr data-product-no-results hidden><td colspan="7" class="sin-datos">No hay productos que coincidan con la búsqueda.</td></tr>
             </tbody>
         </table>
     <?php require 'includes/layout_fin.php'; ?>
