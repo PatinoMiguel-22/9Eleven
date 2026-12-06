@@ -629,3 +629,308 @@ table tbody tr:hover {
     justify-content: center;
     padding: var(--spacing-8);
 }
+
+/* =========================================================
+   ÉPICA #38: Dashboard (KPIs, movimientos y alertas)
+   ========================================================= */
+
+.dashboard-tarjetas 
+{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
+}
+
+.dashboard-kpi 
+{
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+    text-align: left;
+}
+
+.dashboard-kpi--alerta 
+{
+    border-color: var(--color-danger);
+}
+
+.kpi-top 
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+}
+
+.dashboard-kpi .etiqueta 
+{
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    opacity: 1;
+}
+
+.dashboard-kpi .valor 
+{
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-kpi .sub 
+{
+    opacity: 1;
+}
+
+.kpi-icono 
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+}
+
+.kpi-icono--productos 
+{
+    background-color: var(--color-info-light);
+    color: var(--color-info);
+}
+
+.kpi-icono--stock 
+{
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+}
+
+.kpi-icono--proveedores 
+{
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-700);
+}
+
+.kpi-icono--ventas 
+{
+    background-color: var(--color-success-light);
+    color: var(--color-success);
+}
+
+/* Paneles inferiores */
+.dashboard-paneles 
+{
+    align-items: start;
+}
+
+.dashboard-paneles .panel 
+{
+    min-width: 0;
+}
+
+.panel-enlace 
+{
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary-700);
+    white-space: nowrap;
+}
+
+.panel-enlace:hover,
+.panel-enlace:focus-visible 
+{
+    color: var(--color-primary-800);
+    text-decoration: underline;
+}
+
+/* Movimientos recientes */
+.movimientos-lista 
+{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.movimiento-item 
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-background);
+}
+
+.movimiento-info 
+{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.movimiento-producto 
+{
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+.movimiento-meta 
+{
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.movimiento-cantidad 
+{
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-danger-light);
+    color: #991B1B;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Alertas de stock bajo con barra proporcional */
+.alertas-dashboard-lista 
+{
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+}
+
+.alerta-item--dashboard 
+{
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--spacing-2);
+    margin-bottom: 0;
+}
+
+.alerta-item--dashboard.alerta-item--bajo 
+{
+    background-color: var(--color-warning-light);
+    border-left-color: var(--color-warning);
+}
+
+.alerta-fila-superior 
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+}
+
+.alerta-item--dashboard .info 
+{
+    min-width: 0;
+}
+
+.alerta-item--dashboard .info b 
+{
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.alerta-item--dashboard .alerta-unidades 
+{
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    opacity: 1;
+}
+
+.alerta-tag--critico,
+.alerta-tag--bajo 
+{
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-white);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.alerta-tag--critico 
+{
+    color: #991B1B;
+    border: 1px solid var(--color-danger);
+}
+
+.alerta-tag--bajo 
+{
+    color: #92400E;
+    border: 1px solid var(--color-warning);
+}
+
+.alerta-barra 
+{
+    width: 100%;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background-color: rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+}
+
+.alerta-barra-relleno 
+{
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width var(--transition-normal);
+}
+
+.alerta-barra-relleno--critico 
+{
+    background-color: var(--color-danger);
+}
+
+.alerta-barra-relleno--bajo 
+{
+    background-color: var(--color-warning);
+}
+
+/* Responsive Dashboard (incluye 390 px en 1 columna sin scroll horizontal) */
+@media (max-width: 1200px) 
+{
+    .dashboard-tarjetas 
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) 
+{
+    .dashboard-paneles 
+    {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) 
+{
+    .dashboard-tarjetas 
+    {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-3);
+    }
+
+    .movimiento-item 
+    {
+        padding: var(--spacing-2) var(--spacing-3);
+    }
+}
