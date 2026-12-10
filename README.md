@@ -42,7 +42,7 @@ El sistema tiene **un único rol: Administrador** (acceso total).
 |--------|----------|
 | **Index** | Página principal y acceso al login. |
 | **Autenticación** | Inicio de sesión, cambio de contraseña y cierre de sesión. |
-| **Dashboard** | Resumen en tiempo real de productos, stock, proveedores y ventas. |
+| **Dashboard** | Resumen de productos, stock, proveedores y ventas; incluye una gráfica de ventas de los últimos 7 días con Chart.js, mostrando los días sin ventas y una tabla alternativa si la librería no carga. |
 | **Productos** | Registrar, consultar y eliminar productos (código, precios de compra/venta, IVA, stock actual y mínimo). |
 | **Categorías** | Crear, consultar y eliminar categorías. |
 | **Proveedores** | Registrar, consultar y eliminar proveedores. |
@@ -63,7 +63,7 @@ El sistema tiene **un único rol: Administrador** (acceso total).
 | Base de datos | MariaDB (desarrollada con 10.4.32; el documento indica 10.11). Compatible con MySQL |
 | Acceso a datos | PDO con excepciones y *prepared statements* reales (`EMULATE_PREPARES = false`) |
 | Sesiones | Sesiones nativas de PHP; la sesión activa se guarda en `$_SESSION['admin_id']` |
-| Frontend | HTML + CSS propio (`assets/css/style.css`). Sin framework ni librerías; el único JavaScript es un `confirm()` en línea al eliminar |
+| Frontend | HTML, CSS propio (`assets/css/style.css`) y JavaScript. Chart.js 4.6.3 local para la gráfica de ventas del dashboard; sin frameworks frontend ni dependencias CDN. |
 | Entorno de desarrollo | XAMPP |
 
 ---
@@ -101,8 +101,15 @@ Estructura de archivos según el repositorio original:
 ├── migraciones/
 │   └── 003_recuperacion_contrasena.sql # Tabla de tokens para bases existentes
 ├── assets/
-│   ├── css/style.css       # Estilos
-│   └── img/                # Imágenes
+│   ├── css/
+│   │   └── style.css      # Hoja principal de estilos
+│   ├── js/
+│   │   └── dashboard.js   # Lógica de la gráfica de ventas del dashboard
+│   ├── vendor/
+│   │   └── chartjs/
+│   │       ├── chart.umd.min.js # Chart.js 4.6.3 local
+│   │       └── LICENSE.md       # Licencia MIT de Chart.js
+│   └── img/               # Imágenes
 └── includes/
     ├── correoRecuperacion.php # Envío SMTP del enlace con PHPMailer
     ├── header.php          # Cabecera común
@@ -379,7 +386,7 @@ git push origin feature/nombre-corto
 | Módulo | Estado actual |
 |--------|---------------|
 | Login (`index.php`) | Funciona. Mensaje de error genérico. Sin protección contra fuerza bruta ni `session_regenerate_id`. |
-| Dashboard | Muestra 4 indicadores (productos, alertas, proveedores, ventas de hoy), los últimos 6 movimientos y las 6 alertas con menos stock. |
+| Dashboard | Muestra 4 indicadores (productos, alertas, proveedores y ventas de hoy), los últimos 6 movimientos, las 6 alertas con menos stock y una gráfica de ventas de los últimos 7 días. La gráfica incluye días sin ventas y una tabla alternativa cuando Chart.js no está disponible. |
 | Productos | Crear, consultar (filtro por nombre y categoría) y eliminar. **No se puede editar.** Eliminar funciona **por nombre exacto** y no captura el error si el producto ya tiene ventas. |
 | Ventas | **Solo lectura:** lista las ventas de una fecha y su detalle. **No hay forma de registrar una venta** (las existentes vienen del script SQL). Por lo tanto el stock nunca se descuenta. |
 | Alertas de stock | `alertaStock.php` lista **todos** los productos con `stockActual <= stockMinimo`, ordenados por faltante, con etiqueta `CRÍTICO` (stock 0) o `BAJO`. Además hay un resumen de 6 en el dashboard y la columna *Estado* en productos. No muestra categoría ni proveedor. |
