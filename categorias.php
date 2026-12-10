@@ -261,7 +261,15 @@ $categorias = $stmt->fetchAll();
                 </thead>
                 <tbody>
                     <?php if (empty($categorias)): ?>
-                        <tr><td colspan="4" class="sin-datos">No se encontraron categorías.</td></tr>
+                            <tr>
+                            <td colspan="4" class="sin-datos">
+                                <div class="estado-vacio">
+                                    <img src="assets/img/empty-categories.svg" alt="" aria-hidden="true">
+                                    <h3>Aún no hay categorías</h3>
+                                    <p>Organiza tus productos creando categorías para clasificarlos fácilmente.</p>
+                                </div>
+                            </td>
+                        </tr>
                     <?php else: ?>
                         <?php foreach ($categorias as $c): ?>
                             <tr>
