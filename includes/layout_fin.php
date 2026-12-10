@@ -15,9 +15,18 @@
         </div>
     </form>
 </dialog>
+
+<?php
+$paginaActual = $paginaActual ?? '';
+?>
 <?php if ($paginaActual === 'ventas.php'): ?><script src="assets/js/ventas.js" defer></script><?php endif; ?>
 <?php if ($paginaActual === 'entradas.php'): ?><script src="assets/js/entradas.js" defer></script><?php endif; ?>
 <?php if ($paginaActual === 'productos.php'): ?><script src="assets/js/productos.js" defer></script><?php endif; ?>
+<?php if (isset($paginaActual) && $paginaActual === 'dashboard.php'): ?>
+    <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
+    <script src="assets/js/dashboard.js" defer></script>
+<?php endif; ?>
+
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>

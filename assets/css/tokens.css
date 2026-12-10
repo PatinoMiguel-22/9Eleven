@@ -103,6 +103,13 @@
     --transition-normal: 250ms ease;
 
     /* -----------------------------------------
+      GRÁFICA DE VENTAS
+      ----------------------------------------- */
+    --color-chart-sales: #505C94;
+    --color-chart-sales-hover: #002245;
+    --color-chart-grid: #D9E0EA;
+    --color-chart-text: #505C94;
+    /* -----------------------------------------
        COMPATIBILIDAD CON CSS ANTERIOR
        ----------------------------------------- */
     --azul-oscuro: var(--color-primary-900);
