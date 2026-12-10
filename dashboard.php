@@ -28,6 +28,30 @@ $stmtVentasHoy = $pdo->prepare(
 $stmtVentasHoy->execute();
 $totalVentasHoy = (float)($stmtVentasHoy->fetchColumn() ?: 0);
 
+// --- Gráfica: ventas de los últimos 7 días ---
+$stmtVentasSemana = $pdo->prepare(
+    "SELECT fechaVenta, COALESCE(SUM(totalVenta), 0) AS totalDia
+     FROM ventas
+     WHERE fechaVenta BETWEEN DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND CURDATE()
+     GROUP BY fechaVenta
+     ORDER BY fechaVenta ASC"
+);
+$stmtVentasSemana->execute();
+$ventasSemana = $stmtVentasSemana->fetchAll(PDO::FETCH_KEY_PAIR);
+
+// Completar los 7 días, incluso cuando no existan ventas.
+$fechasGrafica = [];
+$totalesGrafica = [];
+
+for ($i = 6; $i >= 0; $i--) {
+    $fecha = date('Y-m-d', strtotime("-{$i} days"));
+    $fechasGrafica[] = date('d/m', strtotime($fecha));
+    $totalesGrafica[] = (float)($ventasSemana[$fecha] ?? 0);
+}
+
+// Comprobar si existen ventas en el periodo.
+$hayVentasSemana = !empty($ventasSemana);
+
 // --- Movimientos recientes: últimas ventas (detalle, hasta 6) ---
 $stmtMovimientos = $pdo->prepare(
     "SELECT p.nombreProducto, dv.cantidad, v.fechaVenta
@@ -117,7 +141,45 @@ $alertasLista = $stmtAlertasLista->fetchAll() ?: [];
             </article>
         </section>
 
-        <div class="dos-columnas dashboard-paneles">
+        <section class="panel dashboard-grafica" aria-labelledby="titulo-grafica-ventas">
+    <div class="panel-header">
+        <h2 id="titulo-grafica-ventas">Ventas de los últimos 7 días</h2>
+    </div>
+
+    <?php if (!$hayVentasSemana): ?>
+        <p class="sin-datos">No hay ventas en los últimos 7 días.</p>
+    <?php endif; ?>
+
+    <div class="grafica-ventas-contenedor" <?= !$hayVentasSemana ? 'hidden' : '' ?>>
+        <canvas
+            id="graficaVentasSemana"
+            role="img"
+            aria-label="Gráfica de barras con las ventas diarias de los últimos siete días, en pesos colombianos"
+            data-fechas="<?= h(json_encode($fechasGrafica, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>"
+            data-totales="<?= h(json_encode($totalesGrafica, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
+        </canvas>
+    </div>
+
+    <table class="grafica-ventas-tabla">
+        <caption>Ventas diarias de los últimos siete días</caption>
+        <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Total de ventas</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($fechasGrafica as $indice => $fecha): ?>
+                <tr>
+                    <td><?= h($fecha) ?></td>
+                    <td><?= h(formatoPesos($totalesGrafica[$indice])) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+
+<div class="dos-columnas dashboard-paneles">
             <!-- Panel de movimientos recientes -->
             <section class="panel" aria-labelledby="titulo-movimientos">
                 <div class="panel-header">
