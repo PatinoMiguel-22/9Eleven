@@ -408,7 +408,15 @@ $productos = $stmt->fetchAll();
             </thead>
             <tbody>
                 <?php if (empty($productos)): ?>
-                    <tr><td colspan="7" class="sin-datos">No se encontraron productos.</td></tr>
+                    <tr>
+                        <td colspan="7" class="sin-datos">
+                            <div class="estado-vacio">
+                                <img src="assets/img/empty-products.svg" alt="" aria-hidden="true">
+                                <h3>Aún no hay productos</h3>
+                                <p>Cuando registres productos, aparecerán aquí para que puedas gestionar tu inventario.</p>
+                            </div>
+                        </td>
+                    </tr>
                 <?php else: ?>
                     <?php foreach ($productos as $p):
                         $bajo = $p['stockActual'] <= $p['stockMinimo'];

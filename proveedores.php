@@ -309,7 +309,15 @@ $proveedores = $stmt->fetchAll();
                 </thead>
                 <tbody>
                     <?php if (empty($proveedores)): ?>
-                        <tr><td colspan="6" class="sin-datos">No se encontraron proveedores.</td></tr>
+                        <tr>
+                            <td colspan="6" class="sin-datos">
+                                <div class="estado-vacio">
+                                    <img src="assets/img/empty-suppliers.svg" alt="" aria-hidden="true">
+                                    <h3>Aún no hay proveedores</h3>
+                                    <p>Registra tus proveedores para mantener organizada la información de abastecimiento.</p>
+                                </div>
+                            </td>
+                        </tr>
                     <?php else: ?>
                         <?php foreach ($proveedores as $p): ?>
                             <tr>

@@ -248,7 +248,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                 </thead>
                 <tbody>
                     <?php if (empty($entradas)): ?>
-                        <tr><td colspan="5" class="sin-datos">No hay entradas registradas.</td></tr>
+                            <tr>
+                            <td colspan="5" class="sin-datos">
+                                <div class="estado-vacio">
+                                    <img src="assets/img/empty-entries.svg" alt="" aria-hidden="true">
+                                    <h3>Aún no hay entradas</h3>
+                                    <p>Cuando registres entradas de mercancía, podrás consultar aquí los movimientos de abastecimiento.</p>
+                                </div>
+                            </td>
+                        </tr>
 
             <style>
                 #lineas select, #lineas input {

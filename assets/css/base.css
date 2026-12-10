@@ -70,3 +70,9 @@ img {
     outline: 3px solid var(--color-primary-600);
     outline-offset: 3px;
 }
+/* ACCESIBILIDAD: RESPETAR MOVIMIENTO REDUCIDO */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
