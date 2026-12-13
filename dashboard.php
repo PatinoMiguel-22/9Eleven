@@ -77,7 +77,10 @@ $alertasLista = $stmtAlertasLista->fetchAll() ?: [];
 ?>
 <?php $tituloPagina = 'Dashboard'; require 'includes/layout_inicio.php'; ?>
 
-        <h1>Dashboard</h1>
+        <div class="panel-header">
+            <h1>Dashboard</h1>
+            <a href="registrarUsuario.php" class="btn btn-rojo">+ Registrar usuario</a>
+        </div>
 
         <section class="tarjetas dashboard-tarjetas" aria-label="Indicadores principales">
             <article class="tarjeta dashboard-kpi">
