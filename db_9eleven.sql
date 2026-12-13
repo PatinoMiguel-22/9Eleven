@@ -171,7 +171,7 @@ ALTER TABLE `administrador`
 -- Indices de la tabla `categorias`
 --
 ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`ID_Categoria`);
+  ADD PRIMARY KEY (`ID_Categoria`),
   ADD UNIQUE KEY `nombreCategoria` (`nombreCategoria`);
 
 --

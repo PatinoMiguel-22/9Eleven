@@ -5,16 +5,48 @@
  * Este archivo se incluye al inicio de TODAS las páginas del sistema.
  */
 
-session_start();
+// ----------------------------------------------------
+// Zona horaria y configuración de entorno
+// ----------------------------------------------------
+date_default_timezone_set('America/Bogota');
 
-// ----------------------------------------------------
-// Conexión a la base de datos (XAMPP - MySQL/MariaDB)
-// ----------------------------------------------------
 $archivoConfiguracion = __DIR__ . '/config.local.php';
 $configLocal = is_file($archivoConfiguracion)
     ? require $archivoConfiguracion
     : require __DIR__ . '/config.local.example.php';
 
+$esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+$esProduccion = (($configLocal['app_env'] ?? '') === 'production')
+    || str_starts_with(strtolower((string) ($configLocal['app_base_url'] ?? '')), 'https://')
+    || $esHttps;
+
+if ($esProduccion) {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    ini_set('log_errors', '1');
+}
+
+// ----------------------------------------------------
+// Sesión (cookies seguras en producción)
+// ----------------------------------------------------
+if (session_status() === PHP_SESSION_NONE) {
+    if ($esProduccion) {
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'secure'   => true,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+    session_start();
+}
+
+// ----------------------------------------------------
+// Conexión a la base de datos (XAMPP / Alwaysdata - MariaDB)
+// ----------------------------------------------------
 define('DB_HOST', $configLocal['db_host'] ?? '127.0.0.1');
 define('DB_NAME', $configLocal['db_name'] ?? 'db_9eleven');
 define('DB_USER', $configLocal['db_user'] ?? 'root');
@@ -31,8 +63,11 @@ try {
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]
     );
+    $pdo->exec("SET time_zone = '-05:00'");
 } catch (PDOException $e) {
-    die("Error de conexión a la base de datos: " . htmlspecialchars($e->getMessage()));
+    error_log('[9Eleven DB Error] ' . $e->getMessage());
+    http_response_code(500);
+    die('Error interno del servicio. No fue posible conectar con la base de datos. Intenta nuevamente más tarde.');
 }
 
 // ----------------------------------------------------
