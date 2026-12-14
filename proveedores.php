@@ -189,7 +189,7 @@ $proveedores = $stmt->fetchAll();
                 <h2>Lista de proveedores</h2>
                 <div class="barra-acciones" style="margin-bottom:0;">
                     <a href="proveedores.php?vista=consultar" class="btn btn-rojo">Consultar proveedor</a>
-                    <a href="proveedores.php?vista=nuevo" class="btn btn-rojo">+ Nuevo proveedor</a>
+                    <a href="proveedores.php?vista=nuevo" class="btn">+ Nuevo proveedor</a>
                 </div>
             </div>
 

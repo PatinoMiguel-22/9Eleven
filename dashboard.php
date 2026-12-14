@@ -150,6 +150,11 @@ $alertasLista = $stmtAlertasLista->fetchAll() ?: [];
     </div>
 
     <?php if (!$hayVentasSemana): ?>
+        <div class="ventas-vacias-grafica" aria-hidden="true">
+            <?php foreach ([18, 28, 22, 34, 25, 16, 30] as $indice => $altura): ?>
+                <div class="ventas-vacias-columna"><span style="--barra-vacia: <?= $altura ?>%"></span><small><?= ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][$indice] ?></small></div>
+            <?php endforeach; ?>
+        </div>
         <p class="sin-datos">No hay ventas en los últimos 7 días.</p>
     <?php endif; ?>
 

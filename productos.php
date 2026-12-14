@@ -257,7 +257,7 @@ $productos = $stmt->fetchAll();
             </label>
             <div class="barra-acciones products-main-actions">
             <a href="productos.php?vista=nuevo" class="btn">+ Nuevo Producto</a>
-            <a href="productos.php?vista=consultar" class="btn">= Consultar Producto</a>
+            <a href="productos.php?vista=consultar" class="btn btn-rojo">Consultar Producto</a>
             </div>
         </div>
         <p class="products-search-count" data-product-search-count aria-live="polite"><?= count($productos) ?> productos</p>
