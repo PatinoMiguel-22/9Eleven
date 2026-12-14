@@ -33,15 +33,14 @@ $gruposMenu = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($tituloPagina) ?> | 9ELEVEN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="app-shell">
 <header class="header app-topbar">
-    <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="app-sidebar" aria-expanded="false" data-menu-toggle>
-        <span></span><span></span><span></span>
-    </button>
-    <a class="brand" href="dashboard.php" aria-label="9ELEVEN, inicio"><span class="brand-mark">9</span><span>ELEVEN</span></a>
-    <div class="topbar-title"><?= h($tituloPagina) ?></div>
+    <div class="topbar-title">Panel de administración</div>
     <details class="user-menu">
         <summary><?= h($correoAdmin ?: 'Administrador') ?><span class="user-chevron" aria-hidden="true">⌄</span></summary>
         <div class="user-menu-panel">
@@ -53,10 +52,9 @@ $gruposMenu = [
         </div>
     </details>
 </header>
-<div class="app-backdrop" data-menu-backdrop></div>
 <div class="contenedor-principal app-layout">
     <aside class="sidebar app-sidebar" id="app-sidebar" aria-label="Navegación principal">
-        <div class="sidebar-brand"><span class="brand-mark">9</span><span>9ELEVEN</span></div>
+        <a class="sidebar-brand" href="dashboard.php" aria-label="9ELEVEN, inicio"><span class="brand-mark">9</span><span>ELEVEN</span></a>
         <div class="titulo-rol">Administración</div>
         <nav>
             <?php foreach ($gruposMenu as $grupo => $items): ?>

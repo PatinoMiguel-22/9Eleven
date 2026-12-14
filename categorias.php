@@ -180,8 +180,8 @@ $categorias = $stmt->fetchAll();
             <div class="panel-header">
                 <h2>Lista de Categorías</h2>
                 <div class="barra-acciones" style="margin-bottom:0;">
-                    <a href="categorias.php?vista=consultar" class="btn btn-rojo">Buscar categoria</a>
-                    <a href="categorias.php?vista=nueva" class="btn btn-rojo">+ Nueva categoria</a>
+                    <a href="categorias.php?vista=consultar" class="btn btn-rojo">Buscar categoría</a>
+                    <a href="categorias.php?vista=nueva" class="btn btn-rojo">+ Nueva categoría</a>
                 </div>
             </div>
 
