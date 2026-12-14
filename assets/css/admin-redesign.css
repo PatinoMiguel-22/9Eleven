@@ -4,6 +4,7 @@
     --admin-royal: #1D4ED8;
     --admin-card-blue: #1E3A8A;
     --admin-red: #DC2626;
+    --admin-sidebar-width: clamp(248px, 29.3vw, 368px);
     min-height: 100vh;
     background: linear-gradient(135deg, #F8FAFC, #E8EEF9, #F8FAFC);
     background-size: 240% 240%;
@@ -37,9 +38,12 @@
 
 .app-topbar {
     position: relative;
-    min-height: 76px;
-    padding: 0 34px;
+    width: calc(100% - var(--admin-sidebar-width));
+    min-height: 88px;
+    margin-left: var(--admin-sidebar-width);
+    padding: 0 clamp(28px, 3.8vw, 48px);
     border: 0;
+    border-bottom: 1px solid #DCE4F2;
     background: transparent;
     color: var(--admin-navy);
     box-shadow: none;
@@ -47,33 +51,42 @@
 
 .topbar-title {
     margin: 0 auto 0 0;
-    color: var(--admin-navy);
-    font-size: 1.05rem;
-    font-weight: 700;
+    color: #475569;
+    font-size: 1.2rem;
+    font-weight: 500;
 }
 
 .user-menu summary {
-    min-height: 44px;
-    max-width: min(100%, 380px);
-    padding: 9px 15px;
+    min-height: 60px;
+    max-width: min(100%, 440px);
+    padding: 12px 23px;
     border-color: #E2E8F0;
     border-radius: 999px;
     background: #fff;
     color: var(--admin-navy);
+    font-size: 1.1rem;
     box-shadow: 0 4px 14px rgba(24, 37, 79, .06);
 }
 
 .user-menu-panel { border-color: #E2E8F0; border-radius: 12px; }
 .user-menu-panel a, .user-menu-panel button { min-height: 44px; }
 
-.app-layout { align-items: stretch; max-width: none; gap: 0; padding: 0; }
+.app-layout {
+    display: block;
+    width: calc(100% - var(--admin-sidebar-width));
+    margin: 0 0 0 var(--admin-sidebar-width);
+    max-width: none;
+    padding: 0;
+}
 
 .app-sidebar {
-    position: relative;
+    position: fixed;
     z-index: 2;
-    width: 248px;
-    flex: 0 0 248px;
-    padding: 22px 14px;
+    inset: 0 auto 0 0;
+    width: var(--admin-sidebar-width);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 18px;
     border: 0;
     border-radius: 0;
     background: var(--admin-navy);
@@ -85,25 +98,25 @@
     display: flex;
     align-items: center;
     gap: 11px;
-    min-height: 48px;
-    padding: 0 10px 20px;
+    min-height: 76px;
+    padding: 0 10px 18px;
     color: #fff;
-    font-size: 1.08rem;
+    font-size: clamp(1.15rem, 2.5vw, 1.8rem);
     font-weight: 800;
     letter-spacing: .15em;
     text-decoration: none;
 }
 
 .sidebar-brand:hover { color: #fff; }
-.sidebar-brand .brand-mark { width: 38px; height: 38px; border-radius: 11px; background: var(--admin-royal); color: #fff; }
+.sidebar-brand .brand-mark { width: 58px; height: 58px; border-radius: 16px; background: var(--admin-royal); color: #fff; font-size: 1.7rem; }
 
 .app-sidebar .titulo-rol {
-    padding: 16px 10px 12px;
-    margin: 0 0 7px;
-    border-top: 1px solid rgba(191, 219, 254, .2);
+    padding: 30px 12px 12px;
+    margin: 0 0 8px;
+    border-top: 0;
     border-bottom: 0;
     color: #BFDBFE;
-    font-size: .72rem;
+    font-size: .95rem;
     font-weight: 700;
     letter-spacing: .12em;
     text-align: left;
@@ -138,7 +151,7 @@
 .app-content {
     min-height: calc(100vh - 124px);
     margin: 0;
-    padding: 28px clamp(20px, 3vw, 42px) 42px;
+    padding: 18px clamp(28px, 3.8vw, 48px) 42px;
     overflow-x: auto;
     border: 0;
     border-radius: 0;
@@ -147,7 +160,9 @@
     animation: admin-enter .5s both;
 }
 
-.app-content h1 { margin: 0; color: var(--admin-navy); font-size: clamp(1.55rem, 2vw, 2rem); font-weight: 800; letter-spacing: -.035em; }
+.app-content h1 { margin: 0; color: var(--admin-navy); font-size: clamp(2.35rem, 4.25vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.app-content > .panel-header { gap: 48px; margin-bottom: 30px; }
+.app-content > .panel-header > .btn { min-height: 66px; margin-left: 24px; padding: 15px 30px; border-radius: 16px; font-size: 1.2rem; white-space: nowrap; }
 .app-content h2, .app-content h3 { color: var(--admin-navy); }
 .panel-header, .panel-header h2 { margin-bottom: 0; }
 .panel { padding: 23px; border: 1px solid #E2E8F0; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(24, 37, 79, .08); }
@@ -214,7 +229,7 @@
 .ventas-vacias-columna:nth-child(6) span { animation-delay: .3s; }
 .ventas-vacias-columna:nth-child(7) span { animation-delay: .36s; }
 .ventas-vacias-columna small { font-size: .75rem; }
-.app-footer { padding: 15px 24px; border-top: 1px solid #E2E8F0; background: transparent; color: #64748B; }
+.app-footer { width: calc(100% - var(--admin-sidebar-width)); margin-left: var(--admin-sidebar-width); padding: 15px 24px; border-top: 1px solid #E2E8F0; background: transparent; color: #64748B; }
 .app-footer span { color: var(--admin-royal); }
 
 .panel-header, .panel-header > div, .products-list-toolbar, .products-main-actions { gap: 12px; }
@@ -233,23 +248,27 @@
 @keyframes admin-bar-rise { from { opacity: .4; transform: scaleY(.25); transform-origin: bottom; } to { opacity: 1; transform: scaleY(1); transform-origin: bottom; } }
 
 @media (max-width: 900px) {
-    .app-sidebar { width: 220px; flex-basis: 220px; }
-    .app-content { padding: 24px 20px 36px; }
+    .app-content { padding: 18px 26px 36px; }
+    .app-content h1 { font-size: clamp(2.25rem, 5vw, 3rem); }
 }
 
 @media (max-width: 760px) {
-    .app-topbar { min-height: 68px; padding: 10px 16px; }
+    .app-topbar { width: 100%; min-height: 68px; margin-left: 0; padding: 10px 16px; }
     .topbar-title { font-size: .95rem; }
     .user-menu summary { max-width: 210px; min-height: 44px; overflow: hidden; white-space: nowrap; font-size: .75rem; }
-    .app-layout { display: flex; flex-direction: column; }
-    .app-sidebar { width: 100%; flex-basis: auto; padding: 13px 14px; box-shadow: 0 8px 20px rgba(24, 37, 79, .1); }
+    .app-layout { display: flex; width: 100%; margin-left: 0; flex-direction: column; }
+    .app-sidebar { position: relative; inset: auto; width: 100%; height: auto; flex-basis: auto; padding: 13px 14px; box-shadow: 0 8px 20px rgba(24, 37, 79, .1); }
     .sidebar-brand { min-height: 40px; padding: 0 6px 10px; }
+    .sidebar-brand .brand-mark { width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; }
     .app-sidebar .titulo-rol { padding: 10px 6px 8px; margin-bottom: 6px; }
     .app-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .nav-group { align-content: start; }
     .app-sidebar nav a { min-height: 44px; padding: 8px 9px; font-size: .82rem; }
     .app-sidebar nav a.activo::before { left: -14px; }
     .app-content { min-height: auto; padding: 24px 16px 32px; }
+    .app-content h1 { font-size: clamp(2rem, 8vw, 2.7rem); }
+    .app-content > .panel-header { gap: 18px; margin-bottom: 24px; }
+    .app-content > .panel-header > .btn { min-height: 52px; margin-left: 0; padding: 12px 18px; border-radius: 12px; font-size: 1rem; }
     .app-content .panel { padding: 18px; }
     .panel-header { flex-wrap: wrap; }
     .dashboard-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -261,6 +280,10 @@
     .app-sidebar nav { grid-template-columns: 1fr; }
     .app-content .panel-header .btn, .app-content .barra-acciones .btn { flex: 1 1 100%; }
     .dashboard-tarjetas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+    .app-footer { width: 100%; margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
