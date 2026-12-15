@@ -52,16 +52,22 @@ define('DB_NAME', $configLocal['db_name'] ?? 'db_9eleven');
 define('DB_USER', $configLocal['db_user'] ?? 'root');
 define('DB_PASS', $configLocal['db_pass'] ?? '');
 
+$pdoOpciones = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES   => false,
+];
+
+if (str_contains(strtolower(DB_HOST), 'tidbcloud.com') && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+    $pdoOpciones[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+}
+
 try {
     $pdo = new PDO(
         "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
         DB_PASS,
-        [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]
+        $pdoOpciones
     );
     $pdo->exec("SET time_zone = '-05:00'");
 } catch (PDOException $e) {
