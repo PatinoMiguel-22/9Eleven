@@ -75,10 +75,10 @@ $stmtAlertasLista = $pdo->prepare(
 $stmtAlertasLista->execute();
 $alertasLista = $stmtAlertasLista->fetchAll() ?: [];
 ?>
-<?php $tituloPagina = 'Dashboard'; require 'includes/layout_inicio.php'; ?>
+<?php $tituloPagina = 'MiDashboard'; require 'includes/layout_inicio.php'; ?>
 
         <div class="panel-header">
-            <h1>Dashboard</h1>
+            <h1>MiDashboard</h1>
             <a href="registrarUsuario.php" class="btn btn-rojo">+ Registrar usuario</a>
         </div>
 
