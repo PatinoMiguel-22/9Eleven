@@ -39,6 +39,7 @@
     const setMenu = (open) => {
         document.body.classList.toggle('menu-open', open);
         toggle?.setAttribute('aria-expanded', String(open));
+        toggle?.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
     };
     toggle?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     sidebar?.addEventListener('click', () => setMenu(false));
