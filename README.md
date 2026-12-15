@@ -13,7 +13,7 @@ Aplicación web para controlar el inventario de un minimarket: productos, catego
 5. [Base de datos](#base-de-datos)
 6. [Instalación local (XAMPP)](#instalación-local-xampp)
 7. [Consideraciones de seguridad](#consideraciones-de-seguridad)
-8. [Despliegue en producción](#despliegue-en-producción)
+8. [Despliegue en producción (Doble Despliegue)](#despliegue-en-producción-doble-despliegue)
 9. [Guía para nuevos colaboradores](#guía-para-nuevos-colaboradores)
 10. [Estado del proyecto y roadmap](#estado-del-proyecto-y-roadmap)
 11. [Documentación del proyecto](#documentación-del-proyecto)
@@ -60,28 +60,35 @@ El sistema tiene **un único rol: Administrador** (acceso total).
 | Capa | Tecnología |
 |------|-----------|
 | Lenguaje backend | PHP nativo, sin framework (desarrollado con PHP 8.2/8.3) |
-| Servidor web | Apache 2.4 / Nginx (Alwaysdata) |
-| Base de datos | MariaDB (10.4.32 en local / 10.11 en producción). Compatible con MySQL |
-| Acceso a datos | PDO con excepciones y *prepared statements* reales (`EMULATE_PREPARES = false`) |
+| Servidores web / PaaS | Apache 2.4 / Nginx (Alwaysdata) y Contenedores Docker en Render |
+| Base de datos | MariaDB (10.4.32 en local / 10.11 en Alwaysdata) y TiDB Cloud (MySQL-compatible con TLS) |
+| Acceso a datos | PDO con excepciones, *prepared statements* reales (`EMULATE_PREPARES = false`) y soporte SSL/TLS para nube |
 | Sesiones y zona horaria | Sesiones nativas de PHP (`$_SESSION['admin_id']`) con cookies `HttpOnly`, `Secure` (HTTPS), `SameSite=Lax`, regeneración de ID y zona horaria `America/Bogota` |
 | Correo transaccional | PHPMailer gestionado mediante Composer (`vendor/`) para enlaces de recuperación vía SMTP |
 | Frontend | HTML, CSS propio (`assets/css/style.css`) y JavaScript. Chart.js 4.6.3 local para la gráfica de ventas del dashboard; sin frameworks frontend ni dependencias CDN. |
-| Entorno de desarrollo | XAMPP |
+| Contenedores y CI/CD | Docker, Docker Compose, GitHub Actions, GitHub Container Registry (GHCR) y Render Deploy Hooks |
+| Entorno de desarrollo | XAMPP / Docker Desktop |
 
 ---
 
 ## Arquitectura y estructura del proyecto
 
-Arquitectura **cliente–servidor** clásica: el navegador hace peticiones a páginas PHP; cada página ejecuta su lógica y consulta MariaDB vía PDO.
+Arquitectura **cliente–servidor** clásica: el navegador hace peticiones a páginas PHP; cada página ejecuta su lógica y consulta la base de datos vía PDO. En producción opera bajo un esquema de **doble despliegue** (hosting tradicional + nube contenerizada):
 
 ```
-Navegador ──HTTPS/HTTP──▶ Servidor Web + PHP 8.3 ──PDO──▶ MariaDB
+                        ┌──▶ Alwaysdata (Apache/PHP 8.3) ──PDO──▶ MariaDB
+Navegador ──HTTPS───────┤
+                        └──▶ Render (Docker PHP 8.2) ────PDO+TLS─▶ TiDB Cloud
 ```
 
 Estructura de archivos del repositorio:
 
 ```
 9eleven/
+├── .github/
+│   └── workflows/             # Pipelines CI/CD (build Docker, push a GHCR y Deploy Hooks)
+├── Dockerfile                 # Imagen de producción PHP 8.2 + Apache + Composer
+├── docker-compose.yml         # Orquestación local/demo (app + MariaDB)
 ├── index.php                  # Página principal / login
 ├── dashboard.php              # Panel con resumen general y acceso a registro de usuarios
 ├── productos.php              # Módulo de productos
@@ -98,9 +105,9 @@ Estructura de archivos del repositorio:
 ├── cerrarSesion.php           # Cierre de sesión (formulario POST con CSRF desde el header)
 ├── config.local.example.php   # Plantilla de credenciales (se copia como config.local.php)
 ├── config.local.php           # Credenciales privadas de entorno (NO se sube; está en .gitignore)
-├── config.php                 # Conexión PDO, zona horaria y helpers (se incluye en las páginas PHP)
+├── config.php                 # Conexión PDO (soporta config.local.php y variables de entorno), zona horaria y helpers
 ├── composer.json              # Dependencias PHP, incluida PHPMailer
-├── db_9eleven.sql             # Script de creación y datos iniciales de la base de datos
+├── db_9eleven.sql             # Script universal de creación y datos iniciales (compatible con MariaDB y TiDB Cloud)
 ├── migraciones/
 │   └── 003_recuperacion_contrasena.sql # Tabla de tokens para bases existentes
 ├── assets/
@@ -128,8 +135,8 @@ Estructura de archivos del repositorio:
 
 Se incluye al inicio de cada página y hace tres cosas:
 
-1. Configura la zona horaria (`America/Bogota`), parámetros seguros de cookies e inicia la sesión (`session_start()`).
-2. Lee las credenciales de `config.local.php` (archivo no versionado; plantilla en `config.local.example.php`) y crea la conexión `$pdo`. Si la conexión falla, muestra un mensaje genérico sin detalles técnicos (RNF-04) y registra el error real con `error_log()`.
+1. Configura la zona horaria (`America/Bogota`), parámetros seguros de cookies (detectando HTTPS directo o detrás de proxy inverso como Render) e inicia la sesión (`session_start()`).
+2. Lee las credenciales desde `config.local.php` (entornos tradicionales como XAMPP/Alwaysdata) o directamente desde variables de entorno del sistema (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_BASE_URL`, `MAIL_*` en Render/Docker), activando automáticamente cifrado TLS (`PDO::MYSQL_ATTR_SSL_CA`) cuando se conecta a TiDB Cloud. Si la conexión falla, muestra un mensaje genérico sin detalles técnicos (RNF-04) y registra el error real con `error_log()`.
 3. Define funciones auxiliares que debes usar en vez de reinventarlas:
 
 | Función | Para qué sirve |
@@ -147,7 +154,7 @@ Se incluye al inicio de cada página y hace tres cosas:
 
 ## Base de datos
 
-Motor: MariaDB 10.11. Script de creación e importación de datos de ejemplo: [`db_9eleven.sql`](db_9eleven.sql) (crea las tablas, relaciones y datos iniciales de prueba; en local la base se llama `db_9eleven`).
+Motores soportados: **MariaDB 10.11** (Alwaysdata / Docker / XAMPP) y **TiDB Cloud Serverless** (Render). Script de creación e importación de datos de ejemplo: [`db_9eleven.sql`](db_9eleven.sql) (esquema universal con `PRIMARY KEY` y `AUTO_INCREMENT` declarados dentro de cada `CREATE TABLE` para compatibilidad multiplataforma).
 
 ### Modelo
 
@@ -196,7 +203,7 @@ erDiagram
 | `detalle_entradas` | Líneas de cada entrada | `ID_Detalle` (PK), `ID_Entrada` (FK), `ID_Producto` (FK), `cantidad`, `precioUnitario`, `subtotal` |
 | `recuperaciones_contrasena` | Tokens de recuperación de un solo uso | `ID_Recuperacion` (PK), `ID_Administrador` (FK), `token_hash` (UNIQUE), `creado_en`, `expira_en`, `usado_en` |
 
-Datos de ejemplo incluidos: 1 administrador inicial, 4 categorías (Bebidas, Snacks, Lácteos, Aseo), 3 productos, 2 proveedores y 1 venta.
+Datos de ejemplo incluidos: administradores iniciales, 4 categorías (Bebidas, Snacks, Lácteos, Aseo), 3 productos, 2 proveedores y 1 venta.
 
 ### Decisiones de diseño que hay que conocer
 
@@ -216,7 +223,7 @@ Datos de ejemplo incluidos: 1 administrador inicial, 4 categorías (Bebidas, Sna
 | una entrada | se borran sus líneas de `detalle_entradas` (CASCADE) |
 
 - **Las entradas de mercancía** se guardan en dos tablas, igual que las ventas: el encabezado en `entradas` y cada producto recibido en `detalle_entradas`, con el precio unitario del momento. Al registrar una entrada se suma la cantidad a `productos.stockActual` dentro de una transacción.
-- **Las contraseñas se almacenan mediante `password_hash()`**. El script `db_9eleven.sql` incluye el hash de la contraseña del administrador de prueba, no la contraseña original en texto plano.
+- **Las contraseñas se almacenan mediante `password_hash()`**. El script `db_9eleven.sql` incluye los hashes bcrypt de las contraseñas administrativas, nunca texto plano.
 
 ---
 
@@ -233,7 +240,7 @@ Datos de ejemplo incluidos: 1 administrador inicial, 4 categorías (Bebidas, Sna
 
    ```bash
    cd C:\xampp\htdocs          # Linux/macOS: /opt/lampp/htdocs
-   git clone [https://github.com/](https://github.com/)<usuario>/<repositorio>.git 9eleven
+   git clone https://github.com/<usuario>/<repositorio>.git 9eleven
    ```
 
 2. **Iniciar** Apache y MySQL desde el panel de XAMPP.
@@ -264,7 +271,7 @@ Datos de ejemplo incluidos: 1 administrador inicial, 4 categorías (Bebidas, Sna
 
 7. **Probar la recuperación** desde «¿Olvidaste tu contraseña?» en el login. Ingresa el correo de prueba y abre el enlace recibido antes de que venza. Si la base ya existía, ejecuta una sola vez `migraciones/003_recuperacion_contrasena.sql` en phpMyAdmin antes de probar.
 
-8. **Iniciar sesión** con el administrador de prueba que crea el script: correo `admin@9eleven.com`. La contraseña de prueba corresponde al hash almacenado en `db_9eleven.sql`; una vez dentro, puedes crear nuevos administradores desde **Registrar usuario** (`registrarUsuario.php`).
+8. **Iniciar sesión** con las credenciales administrativas configuradas en `db_9eleven.sql`; una vez dentro, puedes crear nuevos administradores desde **Registrar usuario** (`registrarUsuario.php`).
 
 ### Problemas comunes
 
@@ -279,81 +286,71 @@ Datos de ejemplo incluidos: 1 administrador inicial, 4 categorías (Bebidas, Sna
 
 El sistema implementa controles base para operar en entorno web (RNF-04):
 
-- **Configuración aislada:** Las credenciales de base de datos y SMTP residen en `config.local.php` (excluido por `.gitignore` y restringido con `chmod 600` en servidor).
+- **Configuración aislada:** Las credenciales de base de datos y SMTP residen en `config.local.php` (excluido por `.gitignore` y restringido con `chmod 600` en servidor) o en variables de entorno cifradas del proveedor cloud.
+- **Conexiones cifradas:** HTTPS obligatorio en ambos despliegues y conexión TLS hacia TiDB Cloud.
 - **Control de acceso y CSRF:** Todas las vistas internas exigen sesión mediante `requerirLogin()` (incluido el alta de nuevos administradores en `registrarUsuario.php`) y los formularios `POST` validan tokens mediante `csrfCampo()` / `csrfValido()`.
 - **Manejo silencioso de errores:** Los fallos de conexión o consultas PDO se capturan y registran con `error_log()` sin exponer credenciales ni rutas del servidor al navegador.
 
-> ⚠️ La contraseña del administrador que trae `db_9eleven.sql` es **solo de prueba**. No la reutilicen en ningún otro sitio y cámbienla inmediatamente al desplegar en un servidor accesible desde internet.
+> ⚠️ Las contraseñas de prueba incluidas en `db_9eleven.sql` deben actualizarse mediante **Cambiar contraseña** (`cambiarContrasena.php`) al operar con datos reales.
 
 ---
 
-## Despliegue en producción
+## Despliegue en producción (Doble Despliegue)
 
-El proyecto no necesita compilación: basta un servidor con PHP 8.3, MariaDB y Composer.
+El proyecto mantiene **dos entornos productivos activos** que permiten comparar un modelo PaaS tradicional frente a una arquitectura moderna contenerizada con CI/CD:
 
-### Opción A — Hosting compartido (cPanel)
+| Característica | Entorno 1: Alwaysdata (Hosting PaaS) | Entorno 2: Render + TiDB Cloud (Docker & CI/CD) |
+|----------------|--------------------------------------|-------------------------------------------------|
+| **URL pública** | https://proyecto9eleven.alwaysdata.net | https://proyecto9eleven.onrender.com |
+| **Servidor / Runtime** | Apache / Nginx + PHP 8.3 nativo | Contenedor Docker (`php:8.2-apache`) en Linux |
+| **Base de datos** | MariaDB 10.11 (`mysql-proyecto9eleven.alwaysdata.net`) | TiDB Cloud Serverless (puerto `4000`, TLS activo) |
+| **Configuración** | Archivo `config.local.php` (`chmod 600`) | Variables de entorno inyectadas en Render |
+| **Automatización** | Actualización vía `git pull` / SSH o workflow dedicado | GitHub Actions → Build imagen en GHCR → Render Deploy Hook |
 
-1. Subir los archivos a `public_html/` (FTP o administrador de archivos) e instalar dependencias (`vendor/`).
-2. Crear base de datos y usuario en **MySQL Databases**; importar `db_9eleven.sql` desde phpMyAdmin.
-3. Crear `config.local.php` (a partir de `config.local.example.php`) con las credenciales del hosting.
-4. Activar **HTTPS** (Let's Encrypt / SSL del hosting).
-5. Seleccionar **PHP 8.3** en el selector de versión.
+### Entorno 1 — Alwaysdata (Plan Free)
 
-### Opción B — VPS (Ubuntu + Apache)
-
-```bash
-sudo apt update
-sudo apt install apache2 php8.3 php8.3-mysql mariadb-server git composer
-sudo mysql_secure_installation
-
-# Base de datos con usuario dedicado (NO usar root)
-sudo mysql -e "CREATE DATABASE db_9eleven CHARACTER SET utf8mb4;
-CREATE USER '9eleven'@'localhost' IDENTIFIED BY 'CAMBIAR_ESTA_CLAVE';
-GRANT ALL ON db_9eleven.* TO '9eleven'@'localhost';"
-sudo mysql db_9eleven < db_9eleven.sql
-
-# Código y configuración local
-sudo git clone [https://github.com/](https://github.com/)<usuario>/<repositorio>.git /var/www/9eleven
-cd /var/www/9eleven
-sudo composer install --no-dev --optimize-autoloader
-sudo cp config.local.example.php config.local.php
-sudo nano config.local.php   # configurar credenciales de BD, app_base_url y SMTP
-sudo chmod 600 config.local.php
-sudo chown -R www-data:www-data /var/www/9eleven
-```
-
-Después: configurar un *VirtualHost* apuntando a `/var/www/9eleven` y activar HTTPS con `certbot --apache`.
-
-### Opción C — Alwaysdata (Plan Free — Entorno activo)
-
-El sistema se encuentra desplegado en entorno productivo con HTTPS activo en:
-- **URL pública:** https://proyecto9eleven.alwaysdata.net
-
-#### Stack y configuración del servidor
-- **Entorno:** PHP 8.3 + MariaDB (`mysql-proyecto9eleven.alwaysdata.net`)
-- **Zona horaria y sesiones:** Configuradas en `America/Bogota` con cookies `HttpOnly`, `Secure` y `SameSite=Lax`.
-- **Manejo de errores (RNF-04):** Errores de conexión/base de datos registrados en logs internos sin exponer detalles técnicos al usuario.
-
-#### Pasos de despliegue y actualización
 1. **Base de datos:** Creación de la base `proyecto9eleven_db_9eleven` en MariaDB e importación de `db_9eleven.sql` mediante phpMyAdmin.
 2. **Código y dependencias (vía SSH en `~/www/`):** Clonado de la rama `main` e instalación de PHPMailer sin paquetes de desarrollo:
    ```bash
    composer install --no-dev --optimize-autoloader
    ```
-3. **Configuración privada (`config.local.php`):** Creación de `~/www/config.local.php` (ignorado por `.gitignore` y protegido con `chmod 600`) a partir de `config.local.example.php`, definiendo credenciales de MariaDB, `app_base_url` en HTTPS y credenciales SMTP para el envío de enlaces de recuperación de contraseña.
-4. **Actualizaciones posteriores:** Al subir cambios a `main`, desplegar en producción sin afectar `config.local.php` ni `vendor/`:
+3. **Configuración privada (`config.local.php`):** Creación de `~/www/config.local.php` (ignorado por `.gitignore` y protegido con `chmod 600`) a partir de `config.local.example.php`, definiendo credenciales de MariaDB, `app_base_url` en HTTPS y credenciales SMTP.
+4. **Actualizaciones posteriores:**
    ```bash
    cd ~/www
    git pull origin main
    ```
 
+### Entorno 2 — Render + TiDB Cloud (Contenedores y CI/CD)
+
+1. **Base de datos en la nube (TiDB Cloud):**
+   - Creación de un clúster **Serverless** y del esquema `db_9eleven`.
+   - Importación de `db_9eleven.sql` desde el **SQL Editor** de TiDB Cloud (añadiendo `USE db_9eleven;` al inicio).
+2. **Pipeline de Integración y Despliegue Continuo (GitHub Actions + GHCR):**
+   - Cada `push` a `main` dispara el flujo de trabajo que construye la imagen definida en `Dockerfile` (instalando extensiones `pdo_mysql` y dependencias con Composer) y la publica en **GitHub Container Registry (`ghcr.io`)**.
+   - El paso final invoca el **Deploy Hook** de Render para actualizar el servicio web automáticamente.
+3. **Configuración en Render (Web Service):**
+   - En **Environment Variables** se configuran: `DB_HOST`, `DB_PORT` (`4000`), `DB_NAME` (`db_9eleven`), `DB_USER`, `DB_PASS`, `APP_BASE_URL` (`https://proyecto9eleven.onrender.com`) y las variables `MAIL_*` para PHPMailer.
+
+### Despliegue rápido con Docker Compose (Local / Ubuntu / Killercoda)
+
+El repositorio incluye `Dockerfile` y `docker-compose.yml` para levantar toda la aplicación junto con una instancia de MariaDB pre-cargada con `db_9eleven.sql` en cualquier servidor Linux:
+
+```bash
+git clone https://github.com/PatinoMiguel-22/9Eleven.git
+cd 9Eleven
+docker compose up -d --build
+```
+
+La aplicación queda accesible en `http://localhost:8080` (o en el puerto mapeado del entorno).
+
 ### Checklist antes de publicar
 
-- [ ] Las credenciales de producción **no** están en el repositorio (`config.local.php` fuera de Git y con `chmod 600`).
+- [ ] Las credenciales de producción **no** están en el repositorio (`config.local.php` fuera de Git y con `chmod 600`; secretos en Render/GitHub).
 - [ ] Usuario de BD con permisos limitados (no `root`).
-- [ ] Contraseñas hasheadas y contraseña del administrador inicial cambiada.
-- [ ] `display_errors = Off` en `php.ini`.
-- [ ] HTTPS activo.
+- [ ] Contraseñas hasheadas con bcrypt y claves iniciales actualizadas.
+- [ ] `display_errors = Off` en producción (`php.ini`).
+- [ ] HTTPS activo en ambos dominios (`alwaysdata.net` y `onrender.com`).
 - [ ] Copias de seguridad programadas de la base de datos.
 
 ---
