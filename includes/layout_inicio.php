@@ -12,7 +12,7 @@ if (isset($pdo)) {
 }
 $gruposMenu = [
     'Inventario' => [
-        ['dashboard.php', '⌂', 'Dashboard'],
+        ['dashboard.php', '⌂', 'MiDashboard'],
         ['productos.php', '▦', 'Productos'],
         ['categorias.php', '◫', 'Categorías'],
         ['proveedores.php', '♙', 'Proveedores'],
