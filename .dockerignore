@@ -1,0 +1,6 @@
+.git
+.github
+config.local.php
+vendor
+docs
+README.md
