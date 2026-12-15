@@ -42,8 +42,10 @@ CREATE TABLE `administrador` (
 --
 
 INSERT INTO `administrador` (`ID_Administrador`, `email`, `contrasena`) VALUES
-(1, 'admin@9eleven.com', '$2y$10$pYGe3WzrM96sU53RixyE1.iAab6OyiPwGvnvlrBIEVYMHk8Crq6Eq');
-
+(1, 'gmaileleven3@gmail.com', '$2y$10$BP6CjLK5lJjj0SEGLow6cuCZPsL96B3lWqGnDu5mggg2//Dov7TnC'),
+(2, 'miguel.lujan@correounivalle.edu.co', '$2y$10$VxKC8WqDfILwpFSmMhWbqeC0SqBEGkxJwEXwAQ26Pf5XPsjl71oK2'),
+(3, 'brahian.alzate@correounivalle.edu.co', '$2y$10$wfIsXPzIJNAyKCS3nEs3WO3NZgVCWXFxYdYh6wbgqzEVUQOWhnrHa'),
+(4, 'felnunav@gmail.com', '$2y$10$WJoJZKUWnbWKEqvusTbFceZV2VSJllrrD28XCJmsoc3nAHerkUfz2');
 -- --------------------------------------------------------
 
 --
