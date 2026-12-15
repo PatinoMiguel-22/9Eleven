@@ -7,7 +7,11 @@ services:
       MARIADB_DATABASE: db_9eleven
     volumes:
       - db_data:/var/lib/mysql
-      - ./db_9eleven.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./db_9eleven.sql:/tmp/init.sql:ro
+    entrypoint:
+      - sh
+      - -c
+      - cp /tmp/init.sql /docker-entrypoint-initdb.d/01-init.sql && chmod 644 /docker-entrypoint-initdb.d/01-init.sql && exec docker-entrypoint.sh mariadbd
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
