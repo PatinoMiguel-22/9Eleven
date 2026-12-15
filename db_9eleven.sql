@@ -30,10 +30,12 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `administrador` (
-  `ID_Administrador` int(11) NOT NULL,
+  `ID_Administrador` int(11) NOT NULL AUTO_INCREMENT,
   `email` varchar(120) NOT NULL,
-  `contrasena` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `contrasena` varchar(255) NOT NULL,
+  PRIMARY KEY (`ID_Administrador`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `administrador`
@@ -49,9 +51,11 @@ INSERT INTO `administrador` (`ID_Administrador`, `email`, `contrasena`) VALUES
 --
 
 CREATE TABLE `categorias` (
-  `ID_Categoria` int(11) NOT NULL,
-  `nombreCategoria` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `ID_Categoria` int(11) NOT NULL AUTO_INCREMENT,
+  `nombreCategoria` varchar(100) NOT NULL,
+  PRIMARY KEY (`ID_Categoria`),
+  UNIQUE KEY `nombreCategoria` (`nombreCategoria`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `categorias`
@@ -70,7 +74,7 @@ INSERT INTO `categorias` (`ID_Categoria`, `nombreCategoria`) VALUES
 --
 
 CREATE TABLE `productos` (
-  `ID_Producto` int(11) NOT NULL,
+  `ID_Producto` int(11) NOT NULL AUTO_INCREMENT,
   `codigoProducto` varchar(50) NOT NULL,
   `nombreProducto` varchar(150) NOT NULL,
   `informacionGeneral` text DEFAULT NULL,
@@ -79,8 +83,11 @@ CREATE TABLE `productos` (
   `iva` double NOT NULL DEFAULT 0,
   `stockActual` int(11) NOT NULL DEFAULT 0,
   `stockMinimo` int(11) NOT NULL DEFAULT 0,
-  `ID_Categoria` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `ID_Categoria` int(11) DEFAULT NULL,
+  PRIMARY KEY (`ID_Producto`),
+  UNIQUE KEY `codigoProducto` (`codigoProducto`),
+  KEY `fk_prod_cat` (`ID_Categoria`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `productos`
@@ -98,12 +105,14 @@ INSERT INTO `productos` (`ID_Producto`, `codigoProducto`, `nombreProducto`, `inf
 --
 
 CREATE TABLE `proveedores` (
-  `ID_Proveedor` int(11) NOT NULL,
+  `ID_Proveedor` int(11) NOT NULL AUTO_INCREMENT,
   `nombreEmpresa` varchar(150) NOT NULL,
   `telefono` varchar(20) DEFAULT NULL,
   `contacto` varchar(100) DEFAULT NULL,
-  `ID_Categoria` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `ID_Categoria` int(11) DEFAULT NULL,
+  PRIMARY KEY (`ID_Proveedor`),
+  KEY `fk_prov_cat` (`ID_Categoria`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `proveedores`
@@ -120,11 +129,13 @@ INSERT INTO `proveedores` (`ID_Proveedor`, `nombreEmpresa`, `telefono`, `contact
 --
 
 CREATE TABLE `ventas` (
-  `ID_Venta` int(11) NOT NULL,
+  `ID_Venta` int(11) NOT NULL AUTO_INCREMENT,
   `fechaVenta` date NOT NULL,
   `totalVenta` double NOT NULL DEFAULT 0,
-  `ID_Administrador` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `ID_Administrador` int(11) NOT NULL,
+  PRIMARY KEY (`ID_Venta`),
+  KEY `fk_venta_admin` (`ID_Administrador`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `ventas`
@@ -140,13 +151,16 @@ INSERT INTO `ventas` (`ID_Venta`, `fechaVenta`, `totalVenta`, `ID_Administrador`
 --
 
 CREATE TABLE `detalle_ventas` (
-  `ID_Detalle` int(11) NOT NULL,
+  `ID_Detalle` int(11) NOT NULL AUTO_INCREMENT,
   `ID_Venta` int(11) NOT NULL,
   `ID_Producto` int(11) NOT NULL,
   `cantidad` int(11) NOT NULL DEFAULT 1,
   `precioUnitario` double NOT NULL DEFAULT 0,
-  `subtotal` double NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `subtotal` double NOT NULL DEFAULT 0,
+  PRIMARY KEY (`ID_Detalle`),
+  KEY `fk_detalle_venta` (`ID_Venta`),
+  KEY `fk_detalle_prod` (`ID_Producto`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `detalle_ventas`
@@ -155,76 +169,6 @@ CREATE TABLE `detalle_ventas` (
 INSERT INTO `detalle_ventas` (`ID_Detalle`, `ID_Venta`, `ID_Producto`, `cantidad`, `precioUnitario`, `subtotal`) VALUES
 (1, 1, 1, 2, 1200, 2400),
 (2, 1, 2, 1, 2000, 2000);
-
---
--- Índices para tablas volcadas
---
-
---
--- Indices de la tabla `administrador`
---
-ALTER TABLE `administrador`
-  ADD PRIMARY KEY (`ID_Administrador`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indices de la tabla `categorias`
---
-ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`ID_Categoria`),
-  ADD UNIQUE KEY `nombreCategoria` (`nombreCategoria`);
-
---
--- Indices de la tabla `productos`
---
-ALTER TABLE `productos`
-  ADD PRIMARY KEY (`ID_Producto`),
-  ADD UNIQUE KEY `codigoProducto` (`codigoProducto`),
-  ADD KEY `fk_prod_cat` (`ID_Categoria`);
-
---
--- Indices de la tabla `proveedores`
---
-ALTER TABLE `proveedores`
-  ADD PRIMARY KEY (`ID_Proveedor`),
-  ADD KEY `fk_prov_cat` (`ID_Categoria`);
-
---
--- Indices de la tabla `ventas`
---
-ALTER TABLE `ventas`
-  ADD PRIMARY KEY (`ID_Venta`),
-  ADD KEY `fk_venta_admin` (`ID_Administrador`);
-
---
--- Indices de la tabla `detalle_ventas`
---
-ALTER TABLE `detalle_ventas`
-  ADD PRIMARY KEY (`ID_Detalle`),
-  ADD KEY `fk_detalle_venta` (`ID_Venta`),
-  ADD KEY `fk_detalle_prod` (`ID_Producto`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
-ALTER TABLE `administrador`
-  MODIFY `ID_Administrador` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
-ALTER TABLE `categorias`
-  MODIFY `ID_Categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
-ALTER TABLE `productos`
-  MODIFY `ID_Producto` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
-ALTER TABLE `proveedores`
-  MODIFY `ID_Proveedor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
-ALTER TABLE `ventas`
-  MODIFY `ID_Venta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
-ALTER TABLE `detalle_ventas`
-  MODIFY `ID_Detalle` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Restricciones para tablas volcadas
