@@ -1,6 +1,7 @@
 <?php
 require_once 'config.php';
 require_once 'includes/correoRecuperacion.php';
+require_once 'includes/recuperacionContrasena.php';
 
 $mensaje = '';
 $error = '';
@@ -31,8 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $reciente->execute([$admin['ID_Administrador']]);
 
                     if (!$reciente->fetchColumn()) {
-                        $token = bin2hex(random_bytes(32));
-                        $hashToken = hash('sha256', $token);
+                        $token = generarTokenRecuperacion();
+                        $hashToken = hashTokenRecuperacion($token);
 
                         $pdo->beginTransaction();
 

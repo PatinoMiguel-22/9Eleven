@@ -1,8 +1,9 @@
 <?php
 require_once 'config.php';
+require_once 'includes/recuperacionContrasena.php';
 
 $token = trim((string) ($_POST['token'] ?? $_GET['token'] ?? ''));
-$hashToken = $token !== '' ? hash('sha256', $token) : '';
+$hashToken = $token !== '' ? hashTokenRecuperacion($token) : '';
 $error = '';
 $exito = '';
 $tokenValido = false;
@@ -30,12 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $claveNueva = (string) ($_POST['clave_nueva'] ?? '');
         $claveConfirmar = (string) ($_POST['clave_confirmar'] ?? '');
 
-        if ($claveNueva === '' || $claveConfirmar === '') {
-            $error = 'Completa ambos campos.';
-        } elseif ($claveNueva !== $claveConfirmar) {
-            $error = 'Las contraseñas no coinciden.';
-        } elseif (strlen($claveNueva) < 6) {
-            $error = 'La contraseña debe tener al menos 6 caracteres.';
+        $errorValidacion = validarNuevaContrasena($claveNueva, $claveConfirmar);
+
+        if ($errorValidacion !== null) {
+            $error = $errorValidacion;
         } else {
             try {
                 $pdo->beginTransaction();
