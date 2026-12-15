@@ -40,7 +40,12 @@ $gruposMenu = [
 </head>
 <body class="app-shell">
 <header class="header app-topbar">
-    <div class="topbar-title">Panel de administración</div>
+    <div class="topbar-heading">
+        <button type="button" class="menu-toggle" data-menu-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Abrir menú de navegación">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title">Panel de administración</div>
+    </div>
     <details class="user-menu">
         <summary><?= h($correoAdmin ?: 'Administrador') ?><span class="user-chevron" aria-hidden="true">⌄</span></summary>
         <div class="user-menu-panel">
@@ -70,4 +75,5 @@ $gruposMenu = [
             <?php endforeach; ?>
         </nav>
     </aside>
+    <button class="app-backdrop" data-menu-backdrop type="button" aria-label="Cerrar menú de navegación" tabindex="-1"></button>
     <main class="contenido app-content">
