@@ -256,7 +256,8 @@
     .topbar-title { font-size: .95rem; }
     .user-menu summary { max-width: 210px; min-height: 44px; overflow: hidden; white-space: nowrap; font-size: .75rem; }
     .app-layout { display: flex; width: 100%; margin-left: 0; flex-direction: column; }
-    .app-sidebar { position: relative; inset: auto; width: 100%; height: auto; flex-basis: auto; padding: 13px 14px; box-shadow: 0 8px 20px rgba(24, 37, 79, .1); }
+    .app-sidebar { position: relative; inset: auto; width: 100%; height: auto; flex-basis: auto; overflow: visible; padding: 13px 14px; transform: none; transition: none; box-shadow: 0 8px 20px rgba(24, 37, 79, .1); }
+    .topbar-title { display: block; }
     .sidebar-brand { min-height: 40px; padding: 0 6px 10px; }
     .sidebar-brand .brand-mark { width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; }
     .app-sidebar .titulo-rol { padding: 10px 6px 8px; margin-bottom: 6px; }
