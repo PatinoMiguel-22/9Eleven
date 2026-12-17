@@ -1,38 +1,102 @@
 (() => {
-    const actionMenus = Array.from(document.querySelectorAll('.product-actions-menu'));
+    const actionMenus = Array.from(document.querySelectorAll?.('.product-actions-menu') ?? []);
+    const portaledPanels = new Map();
 
-    const positionActionMenu = (menu) => {
+    const restoreActionPanel = (menu) => {
+        const panel = portaledPanels.get(menu);
+        if (!panel) return;
+
+        menu.appendChild(panel);
+        panel.classList.remove('product-actions-panel--portaled');
+        panel.removeAttribute('style');
+        portaledPanels.delete(menu);
+    };
+
+    const positionActionPanel = (menu) => {
         if (!menu.open) {
-            menu.classList.remove('opens-up');
+            restoreActionPanel(menu);
             return;
         }
 
-        menu.classList.remove('opens-up');
-        requestAnimationFrame(() => {
-            if (!menu.open) return;
+        const trigger = menu.querySelector('summary');
+        const panel = menu.querySelector('.product-actions-panel') || portaledPanels.get(menu);
+        if (!trigger || !panel || !document.body) return;
 
-            const trigger = menu.querySelector('summary');
-            const panel = menu.querySelector('.product-actions-panel');
-            if (!trigger || !panel) return;
+        if (!portaledPanels.has(menu)) {
+            portaledPanels.set(menu, panel);
+            document.body.appendChild(panel);
+        }
 
-            const triggerRect = trigger.getBoundingClientRect();
-            const panelHeight = panel.getBoundingClientRect().height;
-            const spaceBelow = window.innerHeight - triggerRect.bottom - 12;
-            const spaceAbove = triggerRect.top - 12;
+        panel.classList.add('product-actions-panel--portaled');
+        Object.assign(panel.style, {
+            position: 'fixed',
+            zIndex: '1000',
+            right: 'auto',
+            bottom: 'auto',
+            visibility: 'hidden',
+            display: 'block',
+        });
 
-            if (panelHeight > spaceBelow && spaceAbove > spaceBelow) {
-                menu.classList.add('opens-up');
-            }
+        const triggerRect = trigger.getBoundingClientRect();
+        const panelRect = panel.getBoundingClientRect();
+        const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const panelWidth = Math.min(panelRect.width, viewportWidth - 16);
+        const panelHeight = Math.min(panelRect.height, viewportHeight - 16);
+        const left = Math.max(8, Math.min(triggerRect.right - panelWidth, viewportWidth - panelWidth - 8));
+        const spaceBelow = viewportHeight - triggerRect.bottom - 8;
+        const top = panelHeight <= spaceBelow || triggerRect.top < panelHeight + 16
+            ? Math.min(triggerRect.bottom + 6, viewportHeight - panelHeight - 8)
+            : Math.max(8, triggerRect.top - panelHeight - 6);
+
+        Object.assign(panel.style, {
+            left: `${left}px`,
+            top: `${top}px`,
+            maxWidth: `calc(100vw - 16px)`,
+            maxHeight: `calc(100dvh - 16px)`,
+            overflowY: 'auto',
+            visibility: 'visible',
         });
     };
 
+    const schedulePosition = (menu) => {
+        const schedule = window.requestAnimationFrame || ((callback) => callback());
+        schedule(() => positionActionPanel(menu));
+    };
+
     actionMenus.forEach((menu) => {
-        menu.addEventListener('toggle', () => positionActionMenu(menu));
+        menu.addEventListener('toggle', () => {
+            if (menu.open) schedulePosition(menu);
+            else restoreActionPanel(menu);
+        });
     });
 
-    window.addEventListener('resize', () => {
+    const repositionOpenMenus = () => {
         actionMenus.forEach((menu) => {
-            if (menu.open) positionActionMenu(menu);
+            if (menu.open) schedulePosition(menu);
+        });
+    };
+
+    window.addEventListener('resize', repositionOpenMenus);
+    window.addEventListener('scroll', repositionOpenMenus, true);
+
+    document.addEventListener('click', (event) => {
+        actionMenus.forEach((menu) => {
+            const panel = portaledPanels.get(menu);
+            if (menu.open && !menu.contains(event.target) && !panel?.contains(event.target)) {
+                menu.open = false;
+                restoreActionPanel(menu);
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        actionMenus.forEach((menu) => {
+            if (!menu.open) return;
+            menu.open = false;
+            restoreActionPanel(menu);
+            menu.querySelector('summary')?.focus();
         });
     });
 
@@ -46,7 +110,7 @@
 
     const normalize = (value) => value
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\\u0300-\\u036f]/g, '')
         .toLocaleLowerCase();
 
     const filterProducts = () => {
