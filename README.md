@@ -458,3 +458,12 @@ Se recomienda guardarlo en `docs/` dentro del repositorio.
 | Felipe Nuñez Navarro | Diseño de interfaces y arquitectura del sistema; modelo lógico de la BD |
 | Jorge Humberto Leyes Rojas | Modelado y arquitectura (casos de uso, clases, paquetes, estados) |
 | Manuel Alejandro Mera Ruiz | Requisitos, modelado de procesos y datos (actividad, ER); desarrollo backend/frontend |
+
+## Auditoría técnica y despliegue seguro
+
+Se mantiene una revisión técnica incremental y una lista de verificación para preparar cambios sin comprometer la versión estable:
+
+- [Auditoría técnica inicial y plan de mejora](docs/Technical/auditoria-y-plan-mejoras.md)
+- [Lista de validación y despliegue seguro](docs/Technical/validacion-despliegue-seguro.md)
+
+Estos documentos distinguen hallazgos confirmados por lectura estática de pruebas pendientes. No sustituyen pruebas dinámicas ni autorizan por sí solos un despliegue en producción.
