@@ -30,7 +30,7 @@ $vista = (($_GET['vista'] ?? '') === 'nueva') ? 'nueva' : 'lista';
 
 // Catálogos para el formulario
 $proveedores = $pdo->query("SELECT ID_Proveedor, nombreEmpresa FROM proveedores ORDER BY nombreEmpresa")->fetchAll();
-$productos   = $pdo->query("SELECT ID_Producto, codigoProducto, nombreProducto, precioCompra FROM productos ORDER BY nombreProducto")->fetchAll();
+$productos   = $pdo->query("SELECT ID_Producto, codigoProducto, nombreProducto, precioCompra FROM productos WHERE activo = 1 ORDER BY nombreProducto")->fetchAll();
 
 /**
  * Devuelve el HTML de una fila de producto del formulario de entrada.
