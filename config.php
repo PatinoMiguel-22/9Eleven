@@ -11,9 +11,16 @@
 date_default_timezone_set('America/Bogota');
 
 $archivoConfiguracion = __DIR__ . '/config.local.php';
-$configLocal = is_file($archivoConfiguracion)
+$configuracionLocalExiste = is_file($archivoConfiguracion);
+$configLocal = $configuracionLocalExiste
     ? require $archivoConfiguracion
     : require __DIR__ . '/config.local.example.php';
+
+if (!is_array($configLocal)) {
+    error_log('[9Eleven Config] La configuración debe devolver un arreglo.');
+    http_response_code(500);
+    die('Error interno del servicio. La configuración no es válida.');
+}
 
 $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
@@ -26,6 +33,12 @@ if ($esProduccion) {
     ini_set('display_errors', '0');
     ini_set('display_startup_errors', '0');
     ini_set('log_errors', '1');
+}
+
+if ($esProduccion && !$configuracionLocalExiste) {
+    error_log('[9Eleven Config] Falta config.local.php en un entorno de producción.');
+    http_response_code(500);
+    die('Error interno del servicio. La configuración de producción no está disponible.');
 }
 
 // ----------------------------------------------------
