@@ -64,6 +64,10 @@ define('DB_HOST', $configLocal['db_host'] ?? '127.0.0.1');
 define('DB_NAME', $configLocal['db_name'] ?? 'db_9eleven');
 define('DB_USER', $configLocal['db_user'] ?? 'root');
 define('DB_PASS', $configLocal['db_pass'] ?? '');
+$puertoConfigurado = $configLocal['db_port'] ?? getenv('DB_PORT') ?: null;
+$esTiDB = str_contains(strtolower(DB_HOST), 'tidbcloud.com');
+define('DB_PORT', (int) ($puertoConfigurado ?: ($esTiDB ? 4000 : 3306)));
+$dbSslCa = $configLocal['db_ssl_ca'] ?? (getenv('DB_SSL_CA') ?: '');
 
 $pdoOpciones = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -71,13 +75,20 @@ $pdoOpciones = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-if (str_contains(strtolower(DB_HOST), 'tidbcloud.com') && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+if ($dbSslCa !== '') {
+    if (!is_file($dbSslCa)) {
+        error_log('[9Eleven Config] La ruta DB_SSL_CA no existe o no es legible.');
+        http_response_code(500);
+        die('Error interno del servicio. La configuración TLS de la base de datos no es válida.');
+    }
+    $pdoOpciones[PDO::MYSQL_ATTR_SSL_CA] = $dbSslCa;
+} elseif ($esTiDB && is_file('/etc/ssl/certs/ca-certificates.crt')) {
     $pdoOpciones[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
 }
 
 try {
     $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+        "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
         DB_PASS,
         $pdoOpciones
