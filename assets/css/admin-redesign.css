@@ -155,7 +155,7 @@
     min-height: calc(100vh - 124px);
     margin: 0;
     padding: 18px clamp(28px, 3.8vw, 48px) 42px;
-    overflow-x: auto;
+    overflow-x: visible;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -212,7 +212,7 @@
 }
 .app-content input:focus, .app-content select:focus, .app-content textarea:focus { border-color: #60A5FA; outline: 0; box-shadow: 0 0 0 4px rgba(96, 165, 250, .25); }
 
-.app-content table { min-width: 640px; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; }
+.app-content table { min-width: 640px; border-collapse: separate; border-spacing: 0; overflow: visible; border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; }
 .app-content table thead th { padding: 13px 15px; background: #F1F5F9; color: #475569; font-size: .76rem; font-weight: 750; letter-spacing: .04em; }
 .app-content table tbody td { padding: 13px 15px; color: #18254F; }
 .app-content table tbody tr:last-child td { border-bottom: 0; }
@@ -277,7 +277,18 @@
     .nav-group { align-content: start; }
     .app-sidebar nav a { min-height: 44px; padding: 8px 9px; font-size: .82rem; }
     .app-sidebar nav a.activo::before { left: -14px; }
-    .app-content { min-height: auto; padding: 24px 16px 32px; }
+    .app-content { min-height: auto; padding: 24px 16px 32px; overflow: visible; }
+    /* En móvil las tablas se adaptan al ancho disponible para evitar que
+       el contenedor de scroll recorte los menús contextuales. */
+    .app-content table { width: 100%; min-width: 0; table-layout: fixed; }
+    .app-content table th,
+    .app-content table td { padding: 9px 6px; overflow-wrap: anywhere; word-break: normal; font-size: .72rem; }
+    .app-content table thead th { letter-spacing: 0; }
+    .product-actions-cell { position: relative; }
+    .product-actions-menu { position: relative; z-index: 2; }
+    .product-actions-menu[open] { z-index: 50; }
+    .product-actions-panel { z-index: 60; width: min(190px, calc(100vw - 40px)); max-width: calc(100vw - 40px); white-space: normal; }
+    .product-menu-item { min-height: 44px; white-space: normal; }
     .app-content > .panel-header { gap: 18px; margin-bottom: 24px; }
     .app-content > .panel-header > .btn { min-height: 48px; margin-left: 0; padding: 10px 16px; border-radius: 11px; font-size: .95rem; }
     .app-content .panel { padding: 18px; }
