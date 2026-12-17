@@ -470,7 +470,7 @@ $productos = $stmt->fetchAll();
                                         <summary class="icon-button" aria-label="Más acciones para <?= h($p['nombreProducto']) ?>" title="Más acciones">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                                         </summary>
-                                        <div class="product-actions-panel">
+                                        <div class="product-actions-panel" popover="manual">
                                             <?php if ($tieneEstadoActivo): ?>
                                                 <form method="POST" action="productos.php" class="product-action-form" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
                                                     <?= csrfCampo() ?>
