@@ -85,6 +85,7 @@ CREATE TABLE `productos` (
   `iva` double NOT NULL DEFAULT 0,
   `stockActual` int(11) NOT NULL DEFAULT 0,
   `stockMinimo` int(11) NOT NULL DEFAULT 0,
+  `activo` tinyint(1) NOT NULL DEFAULT 1,
   `ID_Categoria` int(11) DEFAULT NULL,
   PRIMARY KEY (`ID_Producto`),
   UNIQUE KEY `codigoProducto` (`codigoProducto`),
@@ -95,10 +96,10 @@ CREATE TABLE `productos` (
 -- Volcado de datos para la tabla `productos`
 --
 
-INSERT INTO `productos` (`ID_Producto`, `codigoProducto`, `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `ID_Categoria`) VALUES
-(1, 'P001', 'Agua 600ml', NULL, 800, 1200, 0, 50, 20, 1),
-(2, 'P002', 'Papas fritas', NULL, 1200, 2000, 19, 30, 15, 2),
-(3, 'P003', 'Leche entera', NULL, 2500, 3200, 0, 20, 30, 3);
+INSERT INTO `productos` (`ID_Producto`, `codigoProducto`, `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `activo`, `ID_Categoria`) VALUES
+(1, 'P001', 'Agua 600ml', NULL, 800, 1200, 0, 50, 20, 1, 1),
+(2, 'P002', 'Papas fritas', NULL, 1200, 2000, 19, 30, 15, 1, 2),
+(3, 'P003', 'Leche entera', NULL, 2500, 3200, 0, 20, 30, 1, 3);
 
 -- --------------------------------------------------------
 

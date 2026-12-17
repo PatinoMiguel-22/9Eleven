@@ -30,7 +30,15 @@ $vista = (($_GET['vista'] ?? '') === 'nueva') ? 'nueva' : 'lista';
 
 // Catálogos para el formulario
 $proveedores = $pdo->query("SELECT ID_Proveedor, nombreEmpresa FROM proveedores ORDER BY nombreEmpresa")->fetchAll();
-$productos   = $pdo->query("SELECT ID_Producto, codigoProducto, nombreProducto, precioCompra FROM productos ORDER BY nombreProducto")->fetchAll();
+// La columna activo se incorpora mediante la migración 004. Si una base existente
+// aún no la tiene, se conserva temporalmente el catálogo completo para no bloquear entradas.
+$tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
+$filtroActivos = $tieneEstadoActivo ? 'WHERE activo = 1' : '';
+$productos = $pdo->query(
+    "SELECT ID_Producto, codigoProducto, nombreProducto, precioCompra
+     FROM productos {$filtroActivos}
+     ORDER BY nombreProducto"
+)->fetchAll();
 
 /**
  * Devuelve el HTML de una fila de producto del formulario de entrada.
@@ -66,6 +74,9 @@ $productosPorId   = array_column($productos, null, 'ID_Producto');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
     $vista = 'nueva';
 
+    if (!csrfValido()) {
+        $error = 'Token de seguridad inválido. Recarga la página e inténtalo de nuevo.';
+    } else {
     // Limpia un valor recibido: solo texto o números, sin espacios sobrantes
     $txt = function ($v): string {
         return is_scalar($v) ? trim((string)$v) : '';
@@ -142,9 +153,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                 "INSERT INTO detalle_entradas (ID_Entrada, ID_Producto, cantidad, precioUnitario, subtotal)
                  VALUES (?, ?, ?, ?, ?)"
             );
+            $campoEstado = $tieneEstadoActivo ? ', activo' : '';
+            $bloqueoProducto = $pdo->prepare(
+                "SELECT ID_Producto{$campoEstado} FROM productos WHERE ID_Producto = ? FOR UPDATE"
+            );
             $sumaStock = $pdo->prepare("UPDATE productos SET stockActual = stockActual + ? WHERE ID_Producto = ?");
 
             foreach ($lineasOk as $l) {
+                // Revalida dentro de la transacción: el producto pudo desactivarse
+                // después de cargar el formulario.
+                $bloqueoProducto->execute([$l['producto']]);
+                $productoActual = $bloqueoProducto->fetch();
+                if (!$productoActual) {
+                    throw new RuntimeException('Uno de los productos seleccionados ya no existe.');
+                }
+                if ($tieneEstadoActivo && (int)$productoActual['activo'] !== 1) {
+                    throw new RuntimeException('Uno de los productos seleccionados está inactivo y no puede recibir entradas.');
+                }
+
                 $insDetalle->execute([$idEntrada, $l['producto'], $l['cantidad'], $l['precio'], $l['subtotal']]);
                 $sumaStock->execute([$l['cantidad'], $l['producto']]);
             }
@@ -160,11 +186,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
             $error = 'No se pudo registrar la entrada. Inténtalo de nuevo.';
         }
     }
+    }
 }
 ?>
 <?php $tituloPagina = 'Entradas'; require 'includes/layout_inicio.php'; ?>
         <h1>Entradas de mercancía</h1>
-        <p>        <?php if ($error): ?>
+        <?php if ($error): ?>
             <div class="mensaje-error"><?= h($error) ?></div>
         <?php endif; ?>
 
@@ -178,9 +205,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
         </div>
 
         <?php if ($vista === 'nueva'): ?>
-            <            <div class="form-box" style="max-width:820px;">
+            <div class="form-box" style="max-width:820px;">
                 <h2>Nueva entrada de mercancía</h2>
                 <form method="POST" action="entradas.php?vista=nueva">
+                    <?= csrfCampo() ?>
                     <div class="form-grupo">
                         <label for="fecha">Fecha</label>
                         <input type="date" id="fecha" name="fecha" value="<?= h(date('Y-m-d')) ?>" max="<?= h(date('Y-m-d')) ?>" required>
@@ -228,7 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                         <button type="submit" name="accion_nueva" class="btn btn-rojo">REGISTRAR ENTRADA</button>
                     </div>
                 </form>
-            </div>>
+            </div>
         <?php else: ?>
 
         <div class="panel">

@@ -195,7 +195,7 @@ erDiagram
 |-------|-------------|--------------------|
 | `administrador` | Credenciales de acceso | `ID_Administrador` (PK), `email` (`varchar(120)`, UNIQUE), `contrasena` (`varchar(255)`) |
 | `categorias` | Tipos de producto | `ID_Categoria` (PK), `nombreCategoria` (`varchar(100)`, UNIQUE) |
-| `productos` | Catálogo con precios y stock | `ID_Producto` (PK), `codigoProducto` (UNIQUE), `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `ID_Categoria` (FK) |
+| `productos` | Catálogo con precios y stock | `ID_Producto` (PK), `codigoProducto` (UNIQUE), `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `activo`, `ID_Categoria` (FK) |
 | `proveedores` | Empresas que surten mercancía | `ID_Proveedor` (PK), `nombreEmpresa`, `telefono`, `contacto`, `ID_Categoria` (FK) |
 | `ventas` | Encabezado de cada venta | `ID_Venta` (PK), `fechaVenta` (DATE), `totalVenta`, `ID_Administrador` (FK) |
 | `detalle_ventas` | Líneas de cada venta | `ID_Detalle` (PK), `ID_Venta` (FK), `ID_Producto` (FK), `cantidad`, `precioUnitario`, `subtotal` |
@@ -418,11 +418,11 @@ git push origin feature/nombre-corto
 |--------|---------------|
 | Login (`index.php`) | Funciona. Mensaje de error genérico y validación de contraseña con `password_verify()`. |
 | Dashboard | Muestra 4 indicadores (productos, alertas, proveedores y ventas de hoy), botón de acceso rápido `+ Registrar usuario`, los últimos 6 movimientos, las 6 alertas con menos stock y una gráfica de ventas de los últimos 7 días con Chart.js y tabla alternativa. |
-| Productos | Crear, consultar (filtro por nombre y categoría) y eliminar. **No se puede editar.** Eliminar funciona **por nombre exacto** y no captura el error si el producto ya tiene ventas. |
-| Ventas | **Solo lectura:** lista las ventas de una fecha y su detalle. **No hay forma de registrar una venta** (las existentes vienen del script SQL). Por lo tanto el stock nunca se descuenta. |
+| Productos | Crear, editar, consultar, eliminar y activar/desactivar (esta última acción requiere la migración 004). La eliminación conserva la restricción de integridad: no permite borrar productos con movimientos relacionados. |
+| Ventas | Registra ventas con detalle, valida stock en servidor dentro de una transacción, bloquea los productos implicados y descuenta existencias; también permite consultar el historial y el detalle. |
 | Alertas de stock | `alertaStock.php` lista **todos** los productos con `stockActual <= stockMinimo`, ordenados por faltante, con etiqueta `CRÍTICO` (stock 0) o `BAJO`. Además hay un resumen de 6 en el dashboard y la columna *Estado* en productos. No muestra categoría ni proveedor. |
-| Categorías | Crear, consultar y eliminar (por nombre). Muestra cuántos productos tiene cada una. **No se puede editar** y permite nombres duplicados. |
-| Proveedores | Crear, consultar y eliminar (por nombre). **No se puede editar.** No se relacionan con productos ni con compras: solo guardan empresa, contacto, teléfono y categoría. |
+| Categorías | Crear, consultar y eliminar; muestra cuántos productos tiene cada una. |
+| Proveedores | Crear, consultar y eliminar; guarda empresa, contacto, teléfono y categoría, y se relaciona con las entradas de mercancía. |
 | Reportes | Solo 1 de los 4 reportes pedidos: **productos más vendidos** (con filtro), más dos indicadores del mes. Faltan movimientos de inventario, stock bajo y valor del inventario. |
 | Registro de usuarios | `registrarUsuario.php` requiere sesión activa (`requerirLogin()`), valida CSRF, formato y longitud de correo (`<= 120`), verifica duplicados y registra nuevos administradores con `password_hash()`. |
 | Cambiar contraseña | `cambiarContrasena.php` requiere sesión activa; pide email, contraseña actual y nueva contraseña (mínimo 6 caracteres), aplica bloqueo temporal tras 5 intentos fallidos, regenera la sesión y maneja errores de BD de forma silenciosa. |
@@ -458,3 +458,26 @@ Se recomienda guardarlo en `docs/` dentro del repositorio.
 | Felipe Nuñez Navarro | Diseño de interfaces y arquitectura del sistema; modelo lógico de la BD |
 | Jorge Humberto Leyes Rojas | Modelado y arquitectura (casos de uso, clases, paquetes, estados) |
 | Manuel Alejandro Mera Ruiz | Requisitos, modelado de procesos y datos (actividad, ER); desarrollo backend/frontend |
+
+## Auditoría técnica y despliegue seguro
+
+Se mantiene una revisión técnica incremental y una lista de verificación para preparar cambios sin comprometer la versión estable:
+
+- [Auditoría técnica inicial y plan de mejora](docs/Technical/auditoria-y-plan-mejoras.md)
+- [Lista de validación y despliegue seguro](docs/Technical/validacion-despliegue-seguro.md)
+
+Estos documentos distinguen hallazgos confirmados por lectura estática de pruebas pendientes. No sustituyen pruebas dinámicas ni autorizan por sí solos un despliegue en producción.
+
+### Conexión a base de datos en producción
+
+La aplicación respeta `DB_PORT`. Si no se define, utiliza `3306` para MariaDB/Alwaysdata y `4000` para hosts `*.tidbcloud.com` (TiDB Cloud). `DB_SSL_CA` es opcional y permite indicar una CA PEM; en TiDB Cloud se conserva como fallback el almacén CA del sistema del contenedor. No es necesario cambiar el workflow de despliegue para esta compatibilidad. Verifica que el puerto/host coincidan con los datos de conexión actuales del clúster TiDB.
+
+### Migración 004: estado de productos
+
+La aplicación mantiene compatibilidad temporal con bases existentes que aún no tengan `productos.activo`: ventas y entradas siguen mostrando el catálogo completo, y la acción de activar/desactivar queda deshabilitada hasta aplicar la migración. Para habilitar esa función, respalda la base y ejecuta una vez `migraciones/004_estado_productos.sql`. El esquema inicial `db_9eleven.sql` ya incluye la columna para instalaciones nuevas. La migración agrega el campo con valor predeterminado `1`, preservando los productos actuales. No vuelvas a importar el SQL inicial sobre una base con datos.
+
+### Docker Compose: credenciales locales
+
+Docker Compose conserva las credenciales locales de demostración (`root1234`) para que puedas iniciar el entorno sin configurar variables adicionales. Utilízalas únicamente en desarrollo local; no las reutilices en servicios públicos ni en producción.
+
+En Render configura `APP_ENV=production` y las variables de conexión de base de datos como secretos del servicio. En Alwaysdata conserva `config.local.php` fuera del control de versiones, con permisos restringidos y `app_env` establecido en `production`. La aplicación ahora rechaza iniciar en producción si falta ese archivo de configuración.

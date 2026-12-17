@@ -12,10 +12,13 @@ if [ ! -f /var/www/html/config.local.php ] && [ -f /var/www/html/config.local.ex
     if (!is_array($cfg)) { $cfg = []; }
     $map = [
         "db_host"      => getenv("DB_HOST"),
+        "db_port"      => getenv("DB_PORT"),
+        "db_ssl_ca"    => getenv("DB_SSL_CA"),
         "db_name"      => getenv("DB_NAME"),
         "db_user"      => getenv("DB_USER"),
         "db_pass"      => getenv("DB_PASS"),
         "app_base_url" => getenv("APP_BASE_URL"),
+        "app_env"      => getenv("APP_ENV"),
     ];
     foreach ($map as $k => $v) {
         if ($v !== false && $v !== "") { $cfg[$k] = $v; }

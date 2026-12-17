@@ -11,9 +11,16 @@
 date_default_timezone_set('America/Bogota');
 
 $archivoConfiguracion = __DIR__ . '/config.local.php';
-$configLocal = is_file($archivoConfiguracion)
+$configuracionLocalExiste = is_file($archivoConfiguracion);
+$configLocal = $configuracionLocalExiste
     ? require $archivoConfiguracion
     : require __DIR__ . '/config.local.example.php';
+
+if (!is_array($configLocal)) {
+    error_log('[9Eleven Config] La configuración debe devolver un arreglo.');
+    http_response_code(500);
+    die('Error interno del servicio. La configuración no es válida.');
+}
 
 $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
@@ -26,6 +33,12 @@ if ($esProduccion) {
     ini_set('display_errors', '0');
     ini_set('display_startup_errors', '0');
     ini_set('log_errors', '1');
+}
+
+if ($esProduccion && !$configuracionLocalExiste) {
+    error_log('[9Eleven Config] Falta config.local.php en un entorno de producción.');
+    http_response_code(500);
+    die('Error interno del servicio. La configuración de producción no está disponible.');
 }
 
 // ----------------------------------------------------
@@ -51,6 +64,16 @@ define('DB_HOST', $configLocal['db_host'] ?? '127.0.0.1');
 define('DB_NAME', $configLocal['db_name'] ?? 'db_9eleven');
 define('DB_USER', $configLocal['db_user'] ?? 'root');
 define('DB_PASS', $configLocal['db_pass'] ?? '');
+$puertoEntorno = getenv('DB_PORT');
+$puertoConfigurado = ($puertoEntorno !== false && $puertoEntorno !== '')
+    ? $puertoEntorno
+    : ($configLocal['db_port'] ?? null);
+$esTiDB = str_contains(strtolower(DB_HOST), 'tidbcloud.com');
+define('DB_PORT', (int) ($puertoConfigurado ?: ($esTiDB ? 4000 : 3306)));
+$caEntorno = getenv('DB_SSL_CA');
+$dbSslCa = ($caEntorno !== false && $caEntorno !== '')
+    ? $caEntorno
+    : ($configLocal['db_ssl_ca'] ?? '');
 
 $pdoOpciones = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -58,13 +81,20 @@ $pdoOpciones = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-if (str_contains(strtolower(DB_HOST), 'tidbcloud.com') && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+if ($dbSslCa !== '') {
+    if (!is_file($dbSslCa)) {
+        error_log('[9Eleven Config] La ruta DB_SSL_CA no existe o no es legible.');
+        http_response_code(500);
+        die('Error interno del servicio. La configuración TLS de la base de datos no es válida.');
+    }
+    $pdoOpciones[PDO::MYSQL_ATTR_SSL_CA] = $dbSslCa;
+} elseif ($esTiDB && is_file('/etc/ssl/certs/ca-certificates.crt')) {
     $pdoOpciones[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
 }
 
 try {
     $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+        "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
         DB_PASS,
         $pdoOpciones
@@ -74,6 +104,36 @@ try {
     error_log('[9Eleven DB Error] ' . $e->getMessage());
     http_response_code(500);
     die('Error interno del servicio. No fue posible conectar con la base de datos. Intenta nuevamente más tarde.');
+}
+
+/**
+ * Comprueba si una columna existe sin asumir que todas las bases ya recibieron
+ * la última migración. Los identificadores se validan antes de interpolarlos.
+ */
+function columnaExiste(PDO $conexion, string $tabla, string $columna): bool
+{
+    static $cache = [];
+    if (!preg_match('/^[A-Za-z0-9_]+$/D', $tabla)
+        || !preg_match('/^[A-Za-z0-9_]+$/D', $columna)) {
+        return false;
+    }
+
+    $clave = $tabla . '.' . $columna;
+    if (array_key_exists($clave, $cache)) {
+        return $cache[$clave];
+    }
+
+    try {
+        $consulta = $conexion->query(
+            "SHOW COLUMNS FROM `{$tabla}` LIKE " . $conexion->quote($columna)
+        );
+        $cache[$clave] = (bool) $consulta->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log('[9Eleven Schema] No se pudo verificar ' . $clave . ': ' . $e->getMessage());
+        $cache[$clave] = false;
+    }
+
+    return $cache[$clave];
 }
 
 // ----------------------------------------------------
