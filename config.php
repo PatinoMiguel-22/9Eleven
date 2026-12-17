@@ -106,6 +106,36 @@ try {
     die('Error interno del servicio. No fue posible conectar con la base de datos. Intenta nuevamente más tarde.');
 }
 
+/**
+ * Comprueba si una columna existe sin asumir que todas las bases ya recibieron
+ * la última migración. Los identificadores se validan antes de interpolarlos.
+ */
+function columnaExiste(PDO $conexion, string $tabla, string $columna): bool
+{
+    static $cache = [];
+    if (!preg_match('/^[A-Za-z0-9_]+$/D', $tabla)
+        || !preg_match('/^[A-Za-z0-9_]+$/D', $columna)) {
+        return false;
+    }
+
+    $clave = $tabla . '.' . $columna;
+    if (array_key_exists($clave, $cache)) {
+        return $cache[$clave];
+    }
+
+    try {
+        $consulta = $conexion->query(
+            "SHOW COLUMNS FROM `{$tabla}` LIKE " . $conexion->quote($columna)
+        );
+        $cache[$clave] = (bool) $consulta->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log('[9Eleven Schema] No se pudo verificar ' . $clave . ': ' . $e->getMessage());
+        $cache[$clave] = false;
+    }
+
+    return $cache[$clave];
+}
+
 // ----------------------------------------------------
 // Helpers de autenticación
 // ----------------------------------------------------
