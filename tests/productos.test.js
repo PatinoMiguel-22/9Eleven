@@ -32,10 +32,6 @@ function crearListado(productos) {
         querySelector: () => emptyRow,
     };
     const document = {
-        body: {},
-        documentElement: { clientWidth: 1024, clientHeight: 768 },
-        addEventListener() {},
-        querySelectorAll: () => [],
         querySelector(selector) {
             return {
                 '[data-product-search]': search,
@@ -44,13 +40,8 @@ function crearListado(productos) {
             }[selector] ?? null;
         },
     };
-    const window = {
-        innerWidth: 1024,
-        innerHeight: 768,
-        addEventListener() {},
-    };
 
-    vm.runInNewContext(script, { document, window });
+    vm.runInNewContext(script, { document });
     return { search, rows, emptyRow, count, input: () => listeners.input() };
 }
 
