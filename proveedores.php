@@ -25,15 +25,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nuevo']))
     $idCategoria = null;
     $categoriaValida = is_string($categoriaRaw);
 
-    if ($nombreEmpresa === '') 
-    {
+    if ($categoriaValida && $categoriaRaw !== '') {
+        $idCategoria = filter_var($categoriaRaw, FILTER_VALIDATE_INT);
+        if ($idCategoria === false || $idCategoria <= 0) {
+            $categoriaValida = false;
+        } else {
+            $stmtCategoria = $pdo->prepare("SELECT COUNT(*) FROM categorias WHERE ID_Categoria = ?");
+            $stmtCategoria->execute([$idCategoria]);
+            if (!(int)$stmtCategoria->fetchColumn()) {
+                $categoriaValida = false;
+            }
+        }
+    }
+
+    if ($nombreEmpresa === '') {
         $error = 'El nombre del proveedor es obligatorio.';
         $vista = 'nuevo';
-    } elseif ($telefono !== '' && !preg_match('/^[0-9\+\-\(\)\s]{7,20}$/',$telefono)){
-        $error = 'El formato del telefono no es valido';
+    } elseif (!$categoriaValida) {
+        $error = 'La categoría seleccionada no es válida.';
         $vista = 'nuevo';
-    }else
-    {
+    } elseif ($telefono !== '' && !preg_match('/^[0-9\\+\\-\\(\\)\\s]{7,20}$/', $telefono)) {
+        $error = 'El formato del teléfono no es válido.';
+        $vista = 'nuevo';
+    } else {
         $stmt = $pdo->prepare(
             "INSERT INTO proveedores (nombreEmpresa, contacto, telefono, ID_Categoria) VALUES (?, ?, ?, ?)"
         );
