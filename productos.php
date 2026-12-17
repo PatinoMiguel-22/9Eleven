@@ -13,6 +13,22 @@ $vista = $_GET['vista'] ?? 'lista';
 $categorias = $pdo->query("SELECT * FROM categorias ORDER BY nombreCategoria")->fetchAll();
 $tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
 
+// Compatibilidad con bases de datos existentes: si falta la columna, aplicar
+// la migración aditiva al entrar al módulo. No modifica ni elimina productos.
+if (!$tieneEstadoActivo) {
+    try {
+        $pdo->exec(
+            "ALTER TABLE productos
+             ADD COLUMN IF NOT EXISTS activo TINYINT(1) NOT NULL DEFAULT 1
+             AFTER stockMinimo"
+        );
+        $tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
+    } catch (PDOException $e) {
+        // El módulo sigue disponible aunque la cuenta SQL no tenga permiso ALTER.
+        error_log('[9Eleven Productos] No se pudo habilitar productos.activo: ' . $e->getMessage());
+    }
+}
+
 // ----------------------------------------------------
 // ACCIÓN: Agregar producto
 // ----------------------------------------------------
@@ -166,10 +182,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_estado'])) {
             $stmt = $pdo->prepare("UPDATE productos SET activo = ? WHERE ID_Producto = ?");
             $stmt->execute([$nuevoEstado, $idEstado]);
 
-            if ($stmt->rowCount() > 0) {
+            // Consultar el estado persistido evita falsos errores cuando el motor
+            // informa cero filas modificadas porque el producto ya tenía ese valor.
+            $verificar = $pdo->prepare("SELECT activo FROM productos WHERE ID_Producto = ?");
+            $verificar->execute([$idEstado]);
+            $estadoGuardado = $verificar->fetchColumn();
+
+            if ($estadoGuardado !== false && (int)$estadoGuardado === $nuevoEstado) {
                 $exito = $nuevoEstado ? 'Producto activado correctamente.' : 'Producto desactivado correctamente.';
             } else {
-                $error = 'No se encontró el producto o ya tenía ese estado.';
+                $error = 'No se pudo guardar el estado del producto. Verifica que el producto exista.';
             }
         } catch (PDOException $e) {
             $error = 'Error al cambiar el estado del producto.';
