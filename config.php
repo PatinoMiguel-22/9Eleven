@@ -119,21 +119,28 @@ function columnaExiste(PDO $conexion, string $tabla, string $columna): bool
     }
 
     $clave = $tabla . '.' . $columna;
-    if (array_key_exists($clave, $cache)) {
-        return $cache[$clave];
+    // Solo se cachean resultados positivos. Si una columna se crea durante
+    // la misma petición, una detección negativa anterior no debe quedar obsoleta.
+    if (($cache[$clave] ?? false) === true) {
+        return true;
     }
 
     try {
         $consulta = $conexion->query(
             "SHOW COLUMNS FROM `{$tabla}` LIKE " . $conexion->quote($columna)
         );
-        $cache[$clave] = (bool) $consulta->fetch(PDO::FETCH_ASSOC);
+        $existe = (bool) $consulta->fetch(PDO::FETCH_ASSOC);
+        if ($existe) {
+            $cache[$clave] = true;
+        } else {
+            unset($cache[$clave]);
+        }
+        return $existe;
     } catch (PDOException $e) {
         error_log('[9Eleven Schema] No se pudo verificar ' . $clave . ': ' . $e->getMessage());
-        $cache[$clave] = false;
+        unset($cache[$clave]);
+        return false;
     }
-
-    return $cache[$clave];
 }
 
 // ----------------------------------------------------
