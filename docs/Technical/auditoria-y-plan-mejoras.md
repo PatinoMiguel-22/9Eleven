@@ -84,3 +84,10 @@ Existen reportes de ventas, stock bajo, valoración y movimientos. Debe explicar
 ## Limitaciones de esta auditoría
 
 Esta revisión es estática y parcial. No se dispuso de credenciales de administración, base de datos de prueba ni acceso a secretos de CI/CD; por tanto, no se ejecutaron ventas reales, migraciones, pruebas de carga, pruebas de accesibilidad automatizadas ni despliegues. Los hallazgos deben convertirse en tareas verificables y no en afirmaciones de cumplimiento.
+
+
+## Hallazgo adicional: estado de productos y proveedores
+
+En la revisión del CRUD se encontró que el módulo de productos utiliza la columna `productos.activo` para activar/desactivar, pero el esquema inicial y las migraciones anteriores no la crean. Se incorpora la migración aditiva `004_estado_productos.sql`, que añade la columna con valor predeterminado 1 para preservar los productos existentes. El catálogo de ventas se limita a productos activos para impedir vender referencias desactivadas. La migración debe ejecutarse antes de publicar este código.
+
+También se corrigió el alta de proveedores para validar que la categoría opcional exista y guardar realmente su identificador; antes se recibía el campo pero siempre se insertaba `NULL`.
