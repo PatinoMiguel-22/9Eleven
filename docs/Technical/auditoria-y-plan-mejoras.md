@@ -36,7 +36,7 @@
 
 | Prioridad | Hallazgo | Acción propuesta |
 |---|---|---|
-| Crítica | `docker-compose.yml` contiene credenciales predeterminadas de demostración (`root1234`). | Mantenerlas solo para desarrollo local; documentar que nunca deben reutilizarse en producción y parametrizar con archivo de entorno local excluido de Git. |
+| Media | `docker-compose.yml` contiene credenciales predeterminadas de demostración (`root1234`). | Conservarlas únicamente para desarrollo local y documentar que nunca deben reutilizarse en producción. |
 | Alta | `config.php` recurre a `config.local.example.php` si no existe configuración local. La plantilla contiene valores locales por defecto. | En producción, fallar de forma segura si faltan variables/credenciales obligatorias; conservar el fallback únicamente en desarrollo explícito. Requiere probar ambos despliegues antes de modificar. |
 | Alta | El workflow de Alwaysdata ejecuta `git pull origin main` y Composer en el servidor. | Confirmar que el directorio remoto está en la rama esperada y que la configuración local queda fuera del checkout. Probar procedimiento de rollback. |
 | Alta | El despliegue Render usa etiqueta mutable `latest`. | Considerar despliegue por SHA de commit para trazabilidad y rollback reproducible. |
@@ -106,6 +106,6 @@ Esta sección complementa los hallazgos de la inspección inicial. La tabla ante
 
 - **Puerto y TLS de base de datos:** `config.php` consume `DB_PORT` y `DB_SSL_CA`. El puerto predeterminado es 4000 cuando el host corresponde a TiDB Cloud y 3306 en los demás casos. Docker propaga ambas variables. Esto no confirma que los valores configurados en las cuentas reales sean correctos; deben compararse con los paneles de los proveedores.
 - **Migración 004 y compatibilidad:** `productos.activo` se detecta antes de filtrar catálogos. Si la columna aún no existe, ventas y entradas continúan con el catálogo existente y el control de activar/desactivar permanece deshabilitado. Cuando existe, ventas y entradas vuelven a comprobar el estado del producto dentro de la transacción y con bloqueo de fila, evitando aceptar un producto que haya sido desactivado después de cargar el formulario.
-- **Credenciales de Docker Compose:** se eliminó la contraseña fija del archivo Compose y ahora `MARIADB_ROOT_PASSWORD` es obligatoria. El README muestra cómo definirla sin incorporarla al repositorio.
+- **Credenciales de Docker Compose:** por simplicidad del entorno local, se conserva la contraseña de demostración `root1234` en el archivo Compose. Es solo para desarrollo local y no debe reutilizarse en producción.
 - **Pruebas pendientes:** aún se requiere una prueba de integración en MariaDB y TiDB, incluyendo bases antes y después de la migración 004. No se ejecutaron migraciones ni pruebas contra las bases productivas.
 - **Despliegues:** no se cambiaron los workflows de Alwaysdata ni Render. Un PR no activa esos despliegues; la integración en `main` sí podría activarlos según los workflows actuales, por lo que debe esperarse a la revisión y a la aprobación expresa.
