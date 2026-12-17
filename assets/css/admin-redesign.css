@@ -155,7 +155,7 @@
     min-height: calc(100vh - 124px);
     margin: 0;
     padding: 18px clamp(28px, 3.8vw, 48px) 42px;
-    overflow-x: visible;
+    overflow: visible;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -435,4 +435,148 @@
         display: block;
         width: 100%;
     }
+}
+
+
+/* TABLAS DE LAS DEMÁS SECCIONES: TARJETAS LEGIBLES EN MÓVIL */
+@media (max-width: 760px) {
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody {
+        display: block;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border: 1px solid #DCE4F2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(24, 37, 79, .06);
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 0;
+        border-bottom: 1px solid #EEF2F7;
+        font-size: .88rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        white-space: normal;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td::before {
+        content: attr(data-mobile-label);
+        color: #64748B;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody#lineas > tr[data-mobile-card] > td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td[data-mobile-label="Acciones"],
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td[data-mobile-label="Acción"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0 2px;
+        border-bottom: 0;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td[data-mobile-label="Acciones"]::before,
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr[data-mobile-card] > td[data-mobile-label="Acción"]::before {
+        flex: 0 0 100%;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr:not([data-mobile-card]) {
+        display: block;
+        margin: 0 0 12px;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tbody > tr:not([data-mobile-card]) > td[colspan] {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        white-space: normal;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tfoot {
+        display: block;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tfoot > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) tfoot > tr > td {
+        display: block;
+        width: auto;
+        padding: 10px 0;
+        border-bottom: 0;
+        white-space: normal;
+    }
+
+    .app-content table:not(#products-table):not(.grafica-ventas-tabla) .product-actions-menu[open] {
+        z-index: 70;
+    }
+}
+
+/* Mantener el menú de acciones visible también en escritorio */
+.app-content .product-actions-cell {
+    position: relative;
+}
+
+.app-content .product-actions-menu[open] {
+    z-index: 70;
+}
+
+.app-content .product-actions-menu.opens-up .product-actions-panel {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.app-content .product-actions-panel {
+    max-width: calc(100vw - 32px);
+    max-height: min(240px, calc(100dvh - 24px));
+    overflow-y: auto;
 }

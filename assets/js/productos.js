@@ -1,4 +1,41 @@
 (() => {
+    const actionMenus = Array.from(document.querySelectorAll('.product-actions-menu'));
+
+    const positionActionMenu = (menu) => {
+        if (!menu.open) {
+            menu.classList.remove('opens-up');
+            return;
+        }
+
+        menu.classList.remove('opens-up');
+        requestAnimationFrame(() => {
+            if (!menu.open) return;
+
+            const trigger = menu.querySelector('summary');
+            const panel = menu.querySelector('.product-actions-panel');
+            if (!trigger || !panel) return;
+
+            const triggerRect = trigger.getBoundingClientRect();
+            const panelHeight = panel.getBoundingClientRect().height;
+            const spaceBelow = window.innerHeight - triggerRect.bottom - 12;
+            const spaceAbove = triggerRect.top - 12;
+
+            if (panelHeight > spaceBelow && spaceAbove > spaceBelow) {
+                menu.classList.add('opens-up');
+            }
+        });
+    };
+
+    actionMenus.forEach((menu) => {
+        menu.addEventListener('toggle', () => positionActionMenu(menu));
+    });
+
+    window.addEventListener('resize', () => {
+        actionMenus.forEach((menu) => {
+            if (menu.open) positionActionMenu(menu);
+        });
+    });
+
     const search = document.querySelector('[data-product-search]');
     const table = document.querySelector('#products-table');
     if (!search || !table) return;
