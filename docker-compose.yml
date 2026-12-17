@@ -32,7 +32,7 @@ services:
       DB_PASS: ${MARIADB_ROOT_PASSWORD:?Define MARIADB_ROOT_PASSWORD en tu entorno local}
       DB_SSL_CA: ""
       APP_BASE_URL: http://localhost:8080
-      APP_ENV: production
+      APP_ENV: development
     depends_on:
       db:
         condition: service_healthy
