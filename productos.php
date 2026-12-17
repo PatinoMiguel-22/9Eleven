@@ -11,6 +11,7 @@ $vista = $_GET['vista'] ?? 'lista';
 
 // Categorías para el select del formulario "Nuevo producto"
 $categorias = $pdo->query("SELECT * FROM categorias ORDER BY nombreCategoria")->fetchAll();
+$tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
 
 // ----------------------------------------------------
 // ACCIÓN: Agregar producto
@@ -156,6 +157,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_estado'])) {
 
     if (!csrfValido()) {
         $error = 'Token de seguridad inválido. Recarga la página e inténtalo de nuevo.';
+    } elseif (!$tieneEstadoActivo) {
+        $error = 'La activación de productos requiere aplicar la migración 004_estado_productos.sql. Las demás funciones siguen disponibles.';
     } elseif ($idEstado <= 0) {
         $error = 'Producto no válido.';
     } else {
@@ -443,12 +446,16 @@ $productos = $stmt->fetchAll();
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                                         </summary>
                                         <div class="product-actions-panel">
-                                            <form method="POST" action="productos.php" class="product-action-form" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
-                                                <?= csrfCampo() ?>
-                                                <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
-                                                <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
-                                                <button type="submit" name="accion_estado" class="product-menu-item"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
-                                            </form>
+                                            <?php if ($tieneEstadoActivo): ?>
+                                                <form method="POST" action="productos.php" class="product-action-form" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
+                                                    <?= csrfCampo() ?>
+                                                    <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
+                                                    <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
+                                                    <button type="submit" name="accion_estado" class="product-menu-item"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
+                                                </form>
+                                            <?php else: ?>
+                                                <span class="product-menu-item" title="Disponible después de aplicar la migración 004">Activar/desactivar (requiere migración 004)</span>
+                                            <?php endif; ?>
                                             <form method="POST" action="productos.php" class="product-action-form" data-confirmar="¿Seguro que deseas eliminar este producto?">
                                                 <?= csrfCampo() ?>
                                                 <input type="hidden" name="id_eliminar" value="<?= (int)$p['ID_Producto'] ?>">
