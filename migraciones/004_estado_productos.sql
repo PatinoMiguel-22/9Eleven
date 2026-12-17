@@ -4,6 +4,6 @@
 -- que consulta o actualiza productos.activo.
 
 ALTER TABLE productos
-    ADD COLUMN activo TINYINT(1) NOT NULL DEFAULT 1
+    ADD COLUMN IF NOT EXISTS activo TINYINT(1) NOT NULL DEFAULT 1
     AFTER stockMinimo;
 
