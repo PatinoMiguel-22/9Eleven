@@ -134,7 +134,7 @@
     const rows = [...table.querySelectorAll('[data-product-row]')];
     const emptySearchRow = table.querySelector('[data-product-no-results]');
     const countLabel = document.querySelector('[data-product-search-count]');
-    const normalize = (value) => value.normalize('NFD').replace(/\\p{M}/gu, '').toLocaleLowerCase();
+    const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 
     const filterProducts = () => {
         const query = normalize(search.value.trim());
