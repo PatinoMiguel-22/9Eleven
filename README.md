@@ -339,11 +339,8 @@ El repositorio incluye `Dockerfile` y `docker-compose.yml` para levantar toda la
 ```bash
 git clone https://github.com/PatinoMiguel-22/9Eleven.git
 cd 9Eleven
-export MARIADB_ROOT_PASSWORD='define-una-clave-local-fuerte'
 docker compose up -d --build
 ```
-
-La variable `MARIADB_ROOT_PASSWORD` es obligatoria para el entorno local y no debe guardarse en Git. Si utilizas un archivo `.env`, mantenlo excluido del repositorio.
 
 La aplicación queda accesible en `http://localhost:8080` (o en el puerto mapeado del entorno).
 
@@ -481,10 +478,6 @@ La aplicación mantiene compatibilidad temporal con bases existentes que aún no
 
 ### Docker Compose: credenciales locales
 
-El entorno Docker ya no incluye una contraseña predeterminada para MariaDB. Antes de iniciar el stack, define una contraseña local fuerte mediante la variable `MARIADB_ROOT_PASSWORD` en tu entorno o en un archivo `.env` local (no lo subas al repositorio):
-
-```bash
-MARIADB_ROOT_PASSWORD='una-clave-local-fuerte' docker compose up --build
-```
+Docker Compose conserva las credenciales locales de demostración (`root1234`) para que puedas iniciar el entorno sin configurar variables adicionales. Utilízalas únicamente en desarrollo local; no las reutilices en servicios públicos ni en producción.
 
 En Render configura `APP_ENV=production` y las variables de conexión de base de datos como secretos del servicio. En Alwaysdata conserva `config.local.php` fuera del control de versiones, con permisos restringidos y `app_env` establecido en `production`. La aplicación ahora rechaza iniciar en producción si falta ese archivo de configuración.
