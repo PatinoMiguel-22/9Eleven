@@ -17,7 +17,8 @@ if (isset($_GET['ok']) && (int)$_GET['ok'] > 0) {
 }
 
 // Compatibilidad con bases existentes que aún no tengan la migración 004.
-$filtroActivos = columnaExiste($pdo, 'productos', 'activo') ? 'WHERE activo = 1' : '';
+$tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
+$filtroActivos = $tieneEstadoActivo ? 'WHERE activo = 1' : '';
 $stmtProd = $pdo->prepare(
     "SELECT ID_Producto, codigoProducto, nombreProducto, precioVenta, stockActual
      FROM productos
@@ -142,8 +143,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                 $pdo->beginTransaction();
 
                 // Bloquea filas involucradas para validar stock real y evitar condiciones de carrera
+                $campoEstado = $tieneEstadoActivo ? ', activo' : '';
                 $stmtBloqueo = $pdo->prepare(
-                    "SELECT ID_Producto, nombreProducto, precioVenta, stockActual
+                    "SELECT ID_Producto, nombreProducto, precioVenta, stockActual{$campoEstado}
                      FROM productos
                      WHERE ID_Producto = ?
                      FOR UPDATE"
@@ -158,6 +160,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
 
                     if (!$prodDb) {
                         throw new RuntimeException('Uno de los productos seleccionados ya no existe.');
+                    }
+                    if ($tieneEstadoActivo && (int)$prodDb['activo'] !== 1) {
+                        throw new RuntimeException('Uno de los productos seleccionados está inactivo y no se puede vender.');
                     }
 
                     $stockDisponible = (int)$prodDb['stockActual'];
