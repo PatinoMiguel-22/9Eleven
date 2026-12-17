@@ -3,7 +3,7 @@ services:
     image: mariadb:10.11
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Define MARIADB_ROOT_PASSWORD en tu entorno local}
+      MARIADB_ROOT_PASSWORD: root1234
       MARIADB_DATABASE: db_9eleven
     volumes:
       - db_data:/var/lib/mysql
@@ -29,10 +29,9 @@ services:
       DB_PORT: 3306
       DB_NAME: db_9eleven
       DB_USER: root
-      DB_PASS: ${MARIADB_ROOT_PASSWORD:?Define MARIADB_ROOT_PASSWORD en tu entorno local}
+      DB_PASS: root1234
       DB_SSL_CA: ""
       APP_BASE_URL: http://localhost:8080
-      APP_ENV: development
     depends_on:
       db:
         condition: service_healthy
