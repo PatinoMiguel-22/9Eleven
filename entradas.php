@@ -168,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
 ?>
 <?php $tituloPagina = 'Entradas'; require 'includes/layout_inicio.php'; ?>
         <h1>Entradas de mercancía</h1>
-        <p>        <?php if ($error): ?>
+        <?php if ($error): ?>
             <div class="mensaje-error"><?= h($error) ?></div>
         <?php endif; ?>
 
@@ -233,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                         <button type="submit" name="accion_nueva" class="btn btn-rojo">REGISTRAR ENTRADA</button>
                     </div>
                 </form>
-            </div>>
+            </div>
         <?php else: ?>
 
         <div class="panel">
