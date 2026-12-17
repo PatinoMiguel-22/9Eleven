@@ -98,3 +98,14 @@ También se corrigió el alta de proveedores para validar que la categoría opci
 El flujo de conexión respeta `DB_PORT`: MariaDB local/Alwaysdata conserva 3306 por defecto y hosts `*.tidbcloud.com` usan 4000 cuando no se configura otro puerto. Se acepta `DB_SSL_CA` y el contenedor propaga ambas variables. Para TiDB Cloud se conserva como alternativa el almacén CA del sistema. No se cambian workflows ni variables existentes; aun así, se debe confirmar que el puerto/host actuales coincidan con el panel Connect del clúster.
 
 La revisión del workflow confirma que los despliegues se ejecutan solo al hacer push a `main`. Un PR abierto no publica imágenes ni actualiza Alwaysdata. El merge sí ejecutará ambos jobs; por eso no se debe integrar hasta haber aplicado y comprobado la migración de esquema en las dos bases de datos.
+
+
+## Anexo de correcciones aplicadas en la rama de mejora
+
+Esta sección complementa los hallazgos de la inspección inicial. La tabla anterior conserva el diagnóstico de la rama base; no debe interpretarse como el estado actual del código propuesto en el PR.
+
+- **Puerto y TLS de base de datos:** `config.php` consume `DB_PORT` y `DB_SSL_CA`. El puerto predeterminado es 4000 cuando el host corresponde a TiDB Cloud y 3306 en los demás casos. Docker propaga ambas variables. Esto no confirma que los valores configurados en las cuentas reales sean correctos; deben compararse con los paneles de los proveedores.
+- **Migración 004 y compatibilidad:** `productos.activo` se detecta antes de filtrar catálogos. Si la columna aún no existe, ventas y entradas continúan con el catálogo existente y el control de activar/desactivar permanece deshabilitado. Cuando existe, ventas y entradas vuelven a comprobar el estado del producto dentro de la transacción y con bloqueo de fila, evitando aceptar un producto que haya sido desactivado después de cargar el formulario.
+- **Credenciales de Docker Compose:** se eliminó la contraseña fija del archivo Compose y ahora `MARIADB_ROOT_PASSWORD` es obligatoria. El README muestra cómo definirla sin incorporarla al repositorio.
+- **Pruebas pendientes:** aún se requiere una prueba de integración en MariaDB y TiDB, incluyendo bases antes y después de la migración 004. No se ejecutaron migraciones ni pruebas contra las bases productivas.
+- **Despliegues:** no se cambiaron los workflows de Alwaysdata ni Render. Un PR no activa esos despliegues; la integración en `main` sí podría activarlos según los workflows actuales, por lo que debe esperarse a la revisión y a la aprobación expresa.
