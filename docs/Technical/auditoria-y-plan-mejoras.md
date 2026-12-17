@@ -91,3 +91,10 @@ Esta revisión es estática y parcial. No se dispuso de credenciales de administ
 En la revisión del CRUD se encontró que el módulo de productos utiliza la columna `productos.activo` para activar/desactivar, pero el esquema inicial y las migraciones anteriores no la crean. Se incorpora la migración aditiva `004_estado_productos.sql`, que añade la columna con valor predeterminado 1 para preservar los productos existentes. El catálogo de ventas se limita a productos activos para impedir vender referencias desactivadas. La migración debe ejecutarse antes de publicar este código.
 
 También se corrigió el alta de proveedores para validar que la categoría opcional exista y guardar realmente su identificador; antes se recibía el campo pero siempre se insertaba `NULL`.
+
+
+## Compatibilidad revisada de conexión a MariaDB y TiDB
+
+El flujo de conexión debe respetar el puerto configurado: MariaDB local/Alwaysdata conserva el valor predeterminado 3306; para hosts `*.tidbcloud.com`, si no se define `DB_PORT`, se usa 4000. La configuración acepta `DB_PORT` y una ruta opcional `DB_SSL_CA`; el contenedor propaga ambas variables al archivo local generado. La CA del sistema sigue siendo el fallback para TiDB Cloud. Esto evita exigir cambios de variables en los servicios que ya usan el puerto estándar de TiDB, pero el valor real debe contrastarse con la pantalla Connect del clúster.
+
+La revisión del workflow confirma que los despliegues se ejecutan solo al hacer push a `main`. Un PR abierto no publica imágenes ni actualiza Alwaysdata. El merge sí ejecutará ambos jobs; por eso no se debe integrar hasta haber aplicado y comprobado la migración de esquema en las dos bases de datos.
