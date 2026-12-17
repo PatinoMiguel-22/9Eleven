@@ -155,7 +155,7 @@
     min-height: calc(100vh - 124px);
     margin: 0;
     padding: 18px clamp(28px, 3.8vw, 48px) 42px;
-    overflow-x: visible;
+    overflow: visible;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -559,4 +559,24 @@
     .app-content table:not(#products-table):not(.grafica-ventas-tabla) .product-actions-menu[open] {
         z-index: 70;
     }
+}
+
+/* Mantener el menú de acciones visible también en escritorio */
+.app-content .product-actions-cell {
+    position: relative;
+}
+
+.app-content .product-actions-menu[open] {
+    z-index: 70;
+}
+
+.app-content .product-actions-menu.opens-up .product-actions-panel {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.app-content .product-actions-panel {
+    max-width: calc(100vw - 32px);
+    max-height: min(240px, calc(100dvh - 24px));
+    overflow-y: auto;
 }
