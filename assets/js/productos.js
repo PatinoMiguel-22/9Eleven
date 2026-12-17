@@ -110,7 +110,7 @@
 
     const normalize = (value) => value
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/\p{M}/gu, '')
         .toLocaleLowerCase();
 
     const filterProducts = () => {
