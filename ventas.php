@@ -16,11 +16,12 @@ if (isset($_GET['ok']) && (int)$_GET['ok'] > 0) {
            . ' registrada correctamente. El stock fue actualizado.';
 }
 
-// Catálogo de productos mediante prepared statement
+// Compatibilidad con bases existentes que aún no tengan la migración 004.
+$filtroActivos = columnaExiste($pdo, 'productos', 'activo') ? 'WHERE activo = 1' : '';
 $stmtProd = $pdo->prepare(
     "SELECT ID_Producto, codigoProducto, nombreProducto, precioVenta, stockActual
      FROM productos
-     WHERE activo = 1
+     {$filtroActivos}
      ORDER BY nombreProducto"
 );
 $stmtProd->execute();
