@@ -66,6 +66,9 @@ $productosPorId   = array_column($productos, null, 'ID_Producto');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
     $vista = 'nueva';
 
+    if (!csrfValido()) {
+        $error = 'Token de seguridad inválido. Recarga la página e inténtalo de nuevo.';
+    } else {
     // Limpia un valor recibido: solo texto o números, sin espacios sobrantes
     $txt = function ($v): string {
         return is_scalar($v) ? trim((string)$v) : '';
@@ -160,6 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
             $error = 'No se pudo registrar la entrada. Inténtalo de nuevo.';
         }
     }
+    }
 }
 ?>
 <?php $tituloPagina = 'Entradas'; require 'includes/layout_inicio.php'; ?>
@@ -178,9 +182,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
         </div>
 
         <?php if ($vista === 'nueva'): ?>
-            <            <div class="form-box" style="max-width:820px;">
+            <div class="form-box" style="max-width:820px;">
                 <h2>Nueva entrada de mercancía</h2>
-                <form method="POST" action="entradas.php?vista=nueva">
+                <form method="POST" action="entradas.php?vista=nueva">\n                    <?= csrfCampo() ?>
                     <div class="form-grupo">
                         <label for="fecha">Fecha</label>
                         <input type="date" id="fecha" name="fecha" value="<?= h(date('Y-m-d')) ?>" max="<?= h(date('Y-m-d')) ?>" required>
