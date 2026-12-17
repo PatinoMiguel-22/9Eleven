@@ -157,18 +157,18 @@ if ($desde !== '' && $hasta !== '' && $desde > $hasta) {
         <div class="tarjetas">
             <div class="tarjeta">
                 <div class="etiqueta">VENTA MES</div>
-                <div class="valor"><?= number_format($ventaMes / 1000000, 1) ?> M</div>
+                <div class="valor"><?= formatoPesos($ventaMes)</div>
                 <div class="sub">pesos colombianos</div>
             </div>
             <div class="tarjeta">
                 
                 <div class="etiqueta">COMPRAS MES</div>
-                <div class="valor"><?= number_format($compraMes / 1000000, 1) ?> M</div>
+                <div class="valor"><?= formatoPesos($compraMes)</div>
                 <div class="sub">pesos colombianos</div>
             </div>
             <div class="tarjeta">
                 <div class="etiqueta">COSTO VENDIDO MES</div>
-                <div class="valor"><?= number_format($costoMes / 1000000, 1) ?> M</div>
+                <div class="valor"><?= formatoPesos($costoMes)</div>
                 <div class="sub">pesos colombianos</div>
             </div>
         </div>
