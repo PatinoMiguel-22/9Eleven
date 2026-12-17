@@ -184,7 +184,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
         <?php if ($vista === 'nueva'): ?>
             <div class="form-box" style="max-width:820px;">
                 <h2>Nueva entrada de mercancía</h2>
-                <form method="POST" action="entradas.php?vista=nueva">\n                    <?= csrfCampo() ?>
+                <form method="POST" action="entradas.php?vista=nueva">
+                    <?= csrfCampo() ?>
                     <div class="form-grupo">
                         <label for="fecha">Fecha</label>
                         <input type="date" id="fecha" name="fecha" value="<?= h(date('Y-m-d')) ?>" max="<?= h(date('Y-m-d')) ?>" required>
