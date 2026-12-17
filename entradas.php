@@ -32,7 +32,8 @@ $vista = (($_GET['vista'] ?? '') === 'nueva') ? 'nueva' : 'lista';
 $proveedores = $pdo->query("SELECT ID_Proveedor, nombreEmpresa FROM proveedores ORDER BY nombreEmpresa")->fetchAll();
 // La columna activo se incorpora mediante la migración 004. Si una base existente
 // aún no la tiene, se conserva temporalmente el catálogo completo para no bloquear entradas.
-$filtroActivos = columnaExiste($pdo, 'productos', 'activo') ? 'WHERE activo = 1' : '';
+$tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
+$filtroActivos = $tieneEstadoActivo ? 'WHERE activo = 1' : '';
 $productos = $pdo->query(
     "SELECT ID_Producto, codigoProducto, nombreProducto, precioCompra
      FROM productos {$filtroActivos}
@@ -152,9 +153,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion_nueva'])) {
                 "INSERT INTO detalle_entradas (ID_Entrada, ID_Producto, cantidad, precioUnitario, subtotal)
                  VALUES (?, ?, ?, ?, ?)"
             );
+            $campoEstado = $tieneEstadoActivo ? ', activo' : '';
+            $bloqueoProducto = $pdo->prepare(
+                "SELECT ID_Producto{$campoEstado} FROM productos WHERE ID_Producto = ? FOR UPDATE"
+            );
             $sumaStock = $pdo->prepare("UPDATE productos SET stockActual = stockActual + ? WHERE ID_Producto = ?");
 
             foreach ($lineasOk as $l) {
+                // Revalida dentro de la transacción: el producto pudo desactivarse
+                // después de cargar el formulario.
+                $bloqueoProducto->execute([$l['producto']]);
+                $productoActual = $bloqueoProducto->fetch();
+                if (!$productoActual) {
+                    throw new RuntimeException('Uno de los productos seleccionados ya no existe.');
+                }
+                if ($tieneEstadoActivo && (int)$productoActual['activo'] !== 1) {
+                    throw new RuntimeException('Uno de los productos seleccionados está inactivo y no puede recibir entradas.');
+                }
+
                 $insDetalle->execute([$idEntrada, $l['producto'], $l['cantidad'], $l['precio'], $l['subtotal']]);
                 $sumaStock->execute([$l['cantidad'], $l['producto']]);
             }
