@@ -12,6 +12,7 @@ $vista = $_GET['vista'] ?? 'lista';
 // Categorías para el select del formulario "Nuevo producto"
 $categorias = $pdo->query("SELECT * FROM categorias ORDER BY nombreCategoria")->fetchAll();
 $tieneEstadoActivo = columnaExiste($pdo, 'productos', 'activo');
+$estadoProductosNoDisponible = false;
 
 // Compatibilidad con bases de datos existentes: si falta la columna, aplicar
 // la migración aditiva al entrar al módulo. No modifica ni elimina productos.
@@ -26,6 +27,7 @@ if (!$tieneEstadoActivo) {
     } catch (PDOException $e) {
         // El módulo sigue disponible aunque la cuenta SQL no tenga permiso ALTER.
         error_log('[9Eleven Productos] No se pudo habilitar productos.activo: ' . $e->getMessage());
+        $estadoProductosNoDisponible = true;
     }
 }
 
@@ -271,6 +273,7 @@ $productos = $stmt->fetchAll();
         <h1>Productos</h1>
 
         <?php if ($error): ?><div class="mensaje-error"><?= h($error) ?></div><?php endif; ?>
+        <?php if ($estadoProductosNoDisponible): ?><div class="mensaje-error">No se pudo habilitar la activación de productos automáticamente. La cuenta de base de datos necesita permiso para modificar la tabla de productos.</div><?php endif; ?>
         <?php if ($exito): ?><div class="mensaje-ok"><?= h($exito) ?></div><?php endif; ?>
 
         <h2 class="products-title">Lista de Productos</h2>
@@ -471,9 +474,10 @@ $productos = $stmt->fetchAll();
                                             <?php if ($tieneEstadoActivo): ?>
                                                 <form method="POST" action="productos.php" class="product-action-form" data-confirmar="<?= $activo ? '¿Desactivar este producto?' : '¿Activar este producto?' ?>">
                                                     <?= csrfCampo() ?>
+                                                    <input type="hidden" name="accion_estado" value="1">
                                                     <input type="hidden" name="id_estado" value="<?= (int)$p['ID_Producto'] ?>">
                                                     <input type="hidden" name="nuevo_estado" value="<?= $activo ? 0 : 1 ?>">
-                                                    <button type="submit" name="accion_estado" class="product-menu-item"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
+                                                    <button type="submit" class="product-menu-item"><?= $activo ? 'Desactivar' : 'Activar' ?></button>
                                                 </form>
                                             <?php else: ?>
                                                 <span class="product-menu-item" title="Disponible después de aplicar la migración 004">Activar/desactivar (requiere migración 004)</span>
