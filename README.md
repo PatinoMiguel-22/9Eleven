@@ -467,3 +467,13 @@ Se mantiene una revisión técnica incremental y una lista de verificación para
 - [Lista de validación y despliegue seguro](docs/Technical/validacion-despliegue-seguro.md)
 
 Estos documentos distinguen hallazgos confirmados por lectura estática de pruebas pendientes. No sustituyen pruebas dinámicas ni autorizan por sí solos un despliegue en producción.
+
+### Docker Compose: credenciales locales
+
+El entorno Docker ya no incluye una contraseña predeterminada para MariaDB. Antes de iniciar el stack, define una contraseña local fuerte mediante la variable `MARIADB_ROOT_PASSWORD` en tu entorno o en un archivo `.env` local (no lo subas al repositorio):
+
+```bash
+MARIADB_ROOT_PASSWORD='una-clave-local-fuerte' docker compose up --build
+```
+
+En Render configura `APP_ENV=production` y las variables de conexión de base de datos como secretos del servicio. En Alwaysdata conserva `config.local.php` fuera del control de versiones, con permisos restringidos y `app_env` establecido en `production`. La aplicación ahora rechaza iniciar en producción si falta ese archivo de configuración.
