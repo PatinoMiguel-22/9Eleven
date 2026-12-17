@@ -64,10 +64,16 @@ define('DB_HOST', $configLocal['db_host'] ?? '127.0.0.1');
 define('DB_NAME', $configLocal['db_name'] ?? 'db_9eleven');
 define('DB_USER', $configLocal['db_user'] ?? 'root');
 define('DB_PASS', $configLocal['db_pass'] ?? '');
-$puertoConfigurado = $configLocal['db_port'] ?? getenv('DB_PORT') ?: null;
+$puertoEntorno = getenv('DB_PORT');
+$puertoConfigurado = ($puertoEntorno !== false && $puertoEntorno !== '')
+    ? $puertoEntorno
+    : ($configLocal['db_port'] ?? null);
 $esTiDB = str_contains(strtolower(DB_HOST), 'tidbcloud.com');
 define('DB_PORT', (int) ($puertoConfigurado ?: ($esTiDB ? 4000 : 3306)));
-$dbSslCa = $configLocal['db_ssl_ca'] ?? (getenv('DB_SSL_CA') ?: '');
+$caEntorno = getenv('DB_SSL_CA');
+$dbSslCa = ($caEntorno !== false && $caEntorno !== '')
+    ? $caEntorno
+    : ($configLocal['db_ssl_ca'] ?? '');
 
 $pdoOpciones = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
