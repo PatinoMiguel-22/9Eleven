@@ -468,6 +468,10 @@ Se mantiene una revisión técnica incremental y una lista de verificación para
 
 Estos documentos distinguen hallazgos confirmados por lectura estática de pruebas pendientes. No sustituyen pruebas dinámicas ni autorizan por sí solos un despliegue en producción.
 
+### Conexión a base de datos en producción
+
+La aplicación respeta `DB_PORT`. Si no se define, utiliza `3306` para MariaDB/Alwaysdata y `4000` para hosts `*.tidbcloud.com` (TiDB Cloud). `DB_SSL_CA` es opcional y permite indicar una CA PEM; en TiDB Cloud se conserva como fallback el almacén CA del sistema del contenedor. No es necesario cambiar el workflow de despliegue para esta compatibilidad. Verifica que el puerto/host coincidan con los datos de conexión actuales del clúster TiDB.
+
 ### Migración 004: estado de productos\n\nAntes de desplegar esta versión sobre una base existente, ejecuta una vez `migraciones/004_estado_productos.sql` después de respaldar la base de datos. La migración agrega `productos.activo` con valor predeterminado `1`, por lo que los productos actuales siguen activos. No es necesario volver a importar `db_9eleven.sql`.\n\n### Docker Compose: credenciales locales
 
 El entorno Docker ya no incluye una contraseña predeterminada para MariaDB. Antes de iniciar el stack, define una contraseña local fuerte mediante la variable `MARIADB_ROOT_PASSWORD` en tu entorno o en un archivo `.env` local (no lo subas al repositorio):
