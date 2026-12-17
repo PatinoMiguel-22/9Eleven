@@ -27,6 +27,7 @@ $paginaActual = $paginaActual ?? '';
     <script src="assets/js/dashboard.js" defer></script>
 <?php endif; ?>
 
+<script src="assets/js/mobile-table-cards.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
