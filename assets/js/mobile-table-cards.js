@@ -4,9 +4,10 @@
     );
 
     tables.forEach((table) => {
-        const headers = Array.from(table.querySelectorAll('thead th'), (cell, index) => {
+        const headerCells = Array.from(table.querySelectorAll('thead th'));
+        const headers = headerCells.map((cell, index) => {
             const label = cell.textContent.trim();
-            return label || (index === table.querySelectorAll('thead th').length - 1 ? 'Acciones' : 'Dato');
+            return label || (index === headerCells.length - 1 ? 'Acciones' : 'Dato');
         });
         const body = table.tBodies[0];
 
