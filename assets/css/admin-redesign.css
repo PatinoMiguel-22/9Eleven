@@ -155,7 +155,7 @@
     min-height: calc(100vh - 124px);
     margin: 0;
     padding: 18px clamp(28px, 3.8vw, 48px) 42px;
-    overflow-x: auto;
+    overflow-x: visible;
     border: 0;
     border-radius: 0;
     background: transparent;
