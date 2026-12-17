@@ -316,3 +316,123 @@
     .tarjeta, .btn, .app-sidebar, .app-sidebar nav a, .icon-button { transition: none !important; }
     .tarjeta:hover, .btn:hover { transform: none; }
 }
+
+
+/* LISTA DE PRODUCTOS EN TARJETAS PARA PANTALLAS PEQUEÑAS */
+@media (max-width: 760px) {
+    .app-content #products-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .app-content #products-table thead {
+        display: none;
+    }
+
+    .app-content #products-table tbody {
+        display: block;
+    }
+
+    .app-content #products-table tbody tr.product-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border: 1px solid #DCE4F2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(24, 37, 79, .06);
+    }
+
+    .app-content #products-table tbody tr.product-row:hover {
+        background: #fff;
+    }
+
+    .app-content #products-table tbody tr.product-row > td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 0;
+        border-bottom: 1px solid #EEF2F7;
+        font-size: .9rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .app-content #products-table tbody tr.product-row > td::before {
+        color: #64748B;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .app-content #products-table tbody tr.product-row > td:nth-child(1)::before { content: "Código"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(2)::before { content: "Nombre"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(3)::before { content: "Categoría"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(4)::before { content: "Precio"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(5)::before { content: "Stock"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(6)::before { content: "Estado"; }
+    .app-content #products-table tbody tr.product-row > td:nth-child(7)::before { content: "Acciones"; }
+
+    .app-content #products-table tbody tr.product-row > td:nth-child(2),
+    .app-content #products-table tbody tr.product-row > td:nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    .app-content #products-table tbody tr.product-row > td:nth-child(1) {
+        font-weight: 700;
+    }
+
+    .app-content #products-table tbody tr.product-row > td.product-actions-cell {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0 2px;
+        border-bottom: 0;
+        white-space: normal;
+    }
+
+    .app-content #products-table .product-row-actions {
+        margin-left: auto;
+        gap: 8px;
+    }
+
+    .app-content #products-table .product-actions-menu[open] {
+        z-index: 70;
+    }
+}
+
+
+@media (max-width: 760px) {
+    .app-content #products-table tbody > tr:not(.product-row):not([data-product-no-results]) {
+        display: block;
+    }
+
+    .app-content #products-table tbody > tr:not(.product-row):not([data-product-no-results]) > td {
+        display: block;
+        width: 100%;
+    }
+
+    .app-content #products-table tbody > tr[data-product-no-results]:not([hidden]) {
+        display: block;
+    }
+
+    .app-content #products-table tbody > tr[data-product-no-results]:not([hidden]) > td {
+        display: block;
+        width: 100%;
+    }
+}
