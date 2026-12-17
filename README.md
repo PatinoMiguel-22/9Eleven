@@ -339,8 +339,11 @@ El repositorio incluye `Dockerfile` y `docker-compose.yml` para levantar toda la
 ```bash
 git clone https://github.com/PatinoMiguel-22/9Eleven.git
 cd 9Eleven
+export MARIADB_ROOT_PASSWORD='define-una-clave-local-fuerte'
 docker compose up -d --build
 ```
+
+La variable `MARIADB_ROOT_PASSWORD` es obligatoria para el entorno local y no debe guardarse en Git. Si utilizas un archivo `.env`, mantenlo excluido del repositorio.
 
 La aplicación queda accesible en `http://localhost:8080` (o en el puerto mapeado del entorno).
 
@@ -418,11 +421,11 @@ git push origin feature/nombre-corto
 |--------|---------------|
 | Login (`index.php`) | Funciona. Mensaje de error genérico y validación de contraseña con `password_verify()`. |
 | Dashboard | Muestra 4 indicadores (productos, alertas, proveedores y ventas de hoy), botón de acceso rápido `+ Registrar usuario`, los últimos 6 movimientos, las 6 alertas con menos stock y una gráfica de ventas de los últimos 7 días con Chart.js y tabla alternativa. |
-| Productos | Crear, consultar (filtro por nombre y categoría) y eliminar. **No se puede editar.** Eliminar funciona **por nombre exacto** y no captura el error si el producto ya tiene ventas. |
-| Ventas | **Solo lectura:** lista las ventas de una fecha y su detalle. **No hay forma de registrar una venta** (las existentes vienen del script SQL). Por lo tanto el stock nunca se descuenta. |
+| Productos | Crear, editar, consultar, eliminar y activar/desactivar (esta última acción requiere la migración 004). La eliminación conserva la restricción de integridad: no permite borrar productos con movimientos relacionados. |
+| Ventas | Registra ventas con detalle, valida stock en servidor dentro de una transacción, bloquea los productos implicados y descuenta existencias; también permite consultar el historial y el detalle. |
 | Alertas de stock | `alertaStock.php` lista **todos** los productos con `stockActual <= stockMinimo`, ordenados por faltante, con etiqueta `CRÍTICO` (stock 0) o `BAJO`. Además hay un resumen de 6 en el dashboard y la columna *Estado* en productos. No muestra categoría ni proveedor. |
-| Categorías | Crear, consultar y eliminar (por nombre). Muestra cuántos productos tiene cada una. **No se puede editar** y permite nombres duplicados. |
-| Proveedores | Crear, consultar y eliminar (por nombre). **No se puede editar.** No se relacionan con productos ni con compras: solo guardan empresa, contacto, teléfono y categoría. |
+| Categorías | Crear, consultar y eliminar; muestra cuántos productos tiene cada una. |
+| Proveedores | Crear, consultar y eliminar; guarda empresa, contacto, teléfono y categoría, y se relaciona con las entradas de mercancía. |
 | Reportes | Solo 1 de los 4 reportes pedidos: **productos más vendidos** (con filtro), más dos indicadores del mes. Faltan movimientos de inventario, stock bajo y valor del inventario. |
 | Registro de usuarios | `registrarUsuario.php` requiere sesión activa (`requerirLogin()`), valida CSRF, formato y longitud de correo (`<= 120`), verifica duplicados y registra nuevos administradores con `password_hash()`. |
 | Cambiar contraseña | `cambiarContrasena.php` requiere sesión activa; pide email, contraseña actual y nueva contraseña (mínimo 6 caracteres), aplica bloqueo temporal tras 5 intentos fallidos, regenera la sesión y maneja errores de BD de forma silenciosa. |
