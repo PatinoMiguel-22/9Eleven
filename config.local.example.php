@@ -5,6 +5,8 @@ return [
     // Entorno local por defecto. En producción define APP_ENV=production.
     'app_env' => 'development',
     'db_host' => '127.0.0.1',
+    'db_port' => 3306,
+    'db_ssl_ca' => '',
     'db_name' => 'db_9eleven',
     'db_user' => 'root',
     'db_pass' => '',
