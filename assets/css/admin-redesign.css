@@ -596,3 +596,19 @@
     overscroll-behavior: contain;
     box-shadow: 0 14px 36px rgba(15, 23, 42, .22);
 }
+
+
+/* Los menús de productos usan el top layer nativo para escapar del recorte de tablas. */
+.product-actions-panel[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-text-primary);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, .22);
+}
+.product-actions-panel[popover]:popover-open {
+    display: block;
+}
