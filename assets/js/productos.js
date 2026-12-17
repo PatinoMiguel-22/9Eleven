@@ -33,8 +33,9 @@
 
         Object.assign(panel.style, {
             position: 'fixed', zIndex: '1000', inset: 'auto', right: 'auto',
-            bottom: 'auto', margin: '0', visibility: 'hidden', display: 'block',
+            bottom: 'auto', margin: '0', visibility: 'hidden',
         });
+        if (typeof panel.showPopover !== 'function') panel.style.display = 'block';
 
         const triggerRect = trigger.getBoundingClientRect();
         const panelRect = panel.getBoundingClientRect();
@@ -96,7 +97,7 @@
     const emptySearchRow = table.querySelector('[data-product-no-results]');
     const countLabel = document.querySelector('[data-product-search-count]');
 
-    const normalize = (value) => value.normalize('NFD').replace(/\\p{M}/gu, '').toLocaleLowerCase();
+    const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
     const filterProducts = () => {
         const query = normalize(search.value.trim());
         let visibleCount = 0;
