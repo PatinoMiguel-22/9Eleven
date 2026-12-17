@@ -20,6 +20,7 @@ if (isset($_GET['ok']) && (int)$_GET['ok'] > 0) {
 $stmtProd = $pdo->prepare(
     "SELECT ID_Producto, codigoProducto, nombreProducto, precioVenta, stockActual
      FROM productos
+     WHERE activo = 1
      ORDER BY nombreProducto"
 );
 $stmtProd->execute();
