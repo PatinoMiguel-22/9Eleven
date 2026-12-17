@@ -580,35 +580,3 @@
     max-height: min(240px, calc(100dvh - 24px));
     overflow-y: auto;
 }
-
-
-/* El menú de acciones se mueve al top layer del documento mediante JS.
-   Así no queda limitado por el recorte/orden de pintura de tablas y filas. */
-.product-actions-panel--portaled {
-    position: fixed;
-    z-index: 1000;
-    min-width: 170px;
-    width: max-content;
-    max-width: calc(100vw - 16px);
-    max-height: calc(100dvh - 16px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, .22);
-}
-
-
-/* Los menús de productos usan el top layer nativo para escapar del recorte de tablas. */
-.product-actions-panel[popover] {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-white);
-    color: var(--color-text-primary);
-    box-shadow: 0 14px 36px rgba(15, 23, 42, .22);
-}
-.product-actions-panel[popover]:popover-open {
-    display: block;
-}
