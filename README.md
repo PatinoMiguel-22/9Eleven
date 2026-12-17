@@ -195,7 +195,7 @@ erDiagram
 |-------|-------------|--------------------|
 | `administrador` | Credenciales de acceso | `ID_Administrador` (PK), `email` (`varchar(120)`, UNIQUE), `contrasena` (`varchar(255)`) |
 | `categorias` | Tipos de producto | `ID_Categoria` (PK), `nombreCategoria` (`varchar(100)`, UNIQUE) |
-| `productos` | Catálogo con precios y stock | `ID_Producto` (PK), `codigoProducto` (UNIQUE), `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `ID_Categoria` (FK) |
+| `productos` | Catálogo con precios y stock | `ID_Producto` (PK), `codigoProducto` (UNIQUE), `nombreProducto`, `informacionGeneral`, `precioCompra`, `precioVenta`, `iva`, `stockActual`, `stockMinimo`, `activo`, `ID_Categoria` (FK) |
 | `proveedores` | Empresas que surten mercancía | `ID_Proveedor` (PK), `nombreEmpresa`, `telefono`, `contacto`, `ID_Categoria` (FK) |
 | `ventas` | Encabezado de cada venta | `ID_Venta` (PK), `fechaVenta` (DATE), `totalVenta`, `ID_Administrador` (FK) |
 | `detalle_ventas` | Líneas de cada venta | `ID_Detalle` (PK), `ID_Venta` (FK), `ID_Producto` (FK), `cantidad`, `precioUnitario`, `subtotal` |
@@ -474,7 +474,7 @@ La aplicación respeta `DB_PORT`. Si no se define, utiliza `3306` para MariaDB/A
 
 ### Migración 004: estado de productos
 
-Antes de desplegar esta versión sobre una base existente, ejecuta una vez `migraciones/004_estado_productos.sql` después de respaldar la base de datos. El esquema inicial `db_9eleven.sql` ya incluye `productos.activo` para instalaciones nuevas. En bases existentes, la migración agrega esa columna con valor predeterminado `1`, preservando los productos actuales; puede ejecutarse de nuevo sin fallar si la columna ya existe. No vuelvas a importar el SQL inicial sobre una base con datos.
+La aplicación mantiene compatibilidad temporal con bases existentes que aún no tengan `productos.activo`: ventas y entradas siguen mostrando el catálogo completo, y la acción de activar/desactivar queda deshabilitada hasta aplicar la migración. Para habilitar esa función, respalda la base y ejecuta una vez `migraciones/004_estado_productos.sql`. El esquema inicial `db_9eleven.sql` ya incluye la columna para instalaciones nuevas. La migración agrega el campo con valor predeterminado `1`, preservando los productos actuales. No vuelvas a importar el SQL inicial sobre una base con datos.
 
 ### Docker Compose: credenciales locales
 
